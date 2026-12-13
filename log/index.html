@@ -1116,6 +1116,11 @@
      behind you. Everything here is positioned from JavaScript against the box it is
      actually given, because the only honest size for it is whatever is left over. */
   .ex-block.page, .ex-block.ss-half { display: flex; flex-direction: column; min-height: 0; padding: 0; border-top: 0; }
+  /* A page parked out of the pager is hidden, and hidden has to win: [hidden] is a
+     bare attribute selector from the browser's own sheet, so any class rule with a
+     display in it beats it. Without this the cardio page on a no-walking day still
+     took its layout and pushed the card past the bottom of the screen. */
+  .page[hidden], #cardioPage[hidden] { display: none !important; }
   /* A superset page: two moves, a hairline between them, each with its own shape and
      its own corners to tap. Nothing stacks, so neither half scrolls. */
   .ss-pair { display: flex; flex-direction: row; gap: 0; min-height: 0; }
@@ -2502,52 +2507,48 @@
   /* Six moving days and two cardio days, every one of them forty minutes on the
      treadmill or eighty. A rest of 0 is a superset: that move goes straight into the
      one under it, and the pair rests together at the end. */
-  /* Seven days in a gym rather than five in a basement, and no supersets in it: every
-     set has its own rest, ninety seconds on the heavy compounds and sixty on the rest.
-     Every day lifts and every day walks -- forty minutes after the weights, seven days
-     a week, instead of eighty on two days of their own. Most of the machine work asks
-     for RPE 8-9 rather than a number, because a plate stack reads differently in every
-     gym; the box starts empty and you write down what the pin said. */
+  /* Planet Fitness, seven days a week, twenty sets a day and no walking in it: the
+     cardio minutes are nought everywhere, which the scoring already knows how to
+     handle -- the share cardio would have earned goes to the parts the day actually
+     asks for, so a hundred stays reachable. Straight sets, a rest after every one,
+     and every weight is RPE 8-9 (one or two reps left) because a plate stack reads
+     differently in every club: the box starts empty and you write down the pin. */
   var PROGRAM_SAFATH = {
-    1: { name: "Upper A", type: "lift", cardio: { min: 40, incline: 12, speed: 3.0 },
-      ex: [ ex("Incline Chest Press", 5, 8, 12, RPE, "lb", false, 90),
-            ex("Lat Pulldown", 4, 8, 12, 95.5, "lb", true, 90),
-            ex("T-Bar Row", 4, 8, 12, RPE, "lb", false, 90),
-            ex("Machine Lateral Raise", 3, 12, 20, RPE, "lb", false, 60),
-            ex("Reverse Pec Deck", 3, 12, 20, RPE, "lb", false, 60) ]},
-    2: { name: "Lower A", type: "lift", cardio: { min: 40, incline: 12, speed: 3.0 },
-      ex: [ ex("Hack Squat", 5, 10, 15, RPE, "lb", false, 90),
-            ex("Seated Leg Curl", 4, 10, 15, RPE, "lb", false, 90),
-            ex("Leg Extension", 4, 12, 15, RPE, "lb", false, 60),
-            ex("Seated Calf Raise", 3, 15, 25, 64, "lb", true, 60),
-            ex("Back Extension", 2, 12, 15, 44, "lb", false, 60) ]},
-    3: { name: "Push", type: "lift", cardio: { min: 40, incline: 12, speed: 3.0 },
-      ex: [ ex("Flat Chest Press", 5, 8, 12, RPE, "lb", false, 90),
-            ex("Machine Lateral Raise", 5, 12, 20, RPE, "lb", false, 60),
-            ex("Pec Deck", 4, 10, 15, RPE, "lb", false, 60),
-            ex("Overhead Extension", 5, 10, 15, RPE, "lb", false, 60) ]},
-    4: { name: "Pull", type: "lift", cardio: { min: 40, incline: 12, speed: 3.0 },
-      ex: [ ex("Wide-Grip Pulldown", 5, 8, 12, 95.5, "lb", true, 90),
-            ex("Iso-Lateral Row", 5, 8, 12, RPE, "lb", false, 90),
-            ex("Reverse Pec Deck", 4, 12, 20, RPE, "lb", false, 60),
-            ex("Zottman Curl", 5, 10, 15, 20, "lb/hand", false, 60) ]},
-    5: { name: "Legs", type: "lift", cardio: { min: 40, incline: 12, speed: 3.0 },
-      ex: [ ex("Hack Squat", 4, 8, 12, RPE, "lb", false, 90),
-            ex("Seated Leg Curl", 4, 10, 15, RPE, "lb", false, 90),
-            ex("Leg Press", 5, 8, 12, RPE, "lb", false, 90),
-            ex("Standing Calf Raise", 3, 10, 15, RPE, "lb", false, 60),
-            ex("Back Extension", 2, 12, 15, 44, "lb", false, 60) ]},
-    6: { name: "Delts & arms", type: "lift", cardio: { min: 40, incline: 12, speed: 3.0 },
-      ex: [ ex("Standing DB OHP", 5, 8, 12, 35, "lb/hand", false, 90),
-            ex("Machine Lateral Raise", 3, 12, 20, RPE, "lb", false, 60),
-            ex("Skull Crushers", 4, 10, 15, 20, "lb/hand", false, 60),
-            ex("Incline DB Curl", 5, 10, 15, RPE, "lb/hand", false, 60),
-            ex("Reverse Pec Deck", 3, 12, 20, RPE, "lb", false, 60) ]},
-    0: { name: "Lower C", type: "lift", cardio: { min: 40, incline: 12, speed: 3.0 },
-      ex: [ ex("Seated Leg Curl", 5, 8, 12, RPE, "lb", false, 90),
-            ex("Leg Press", 5, 10, 15, RPE, "lb", false, 90),
-            ex("Back Extension", 5, 12, 15, 44, "lb", false, 60),
-            ex("Seated Calf Raise", 3, 15, 25, 64, "lb", true, 60) ]}
+    0: { name: "Legs A", type: "lift", cardio: { min: 0 },
+      ex: [ ex("Leg Press", 5, 6, 8, RPE, "lb", false, 120),
+            ex("Seated Leg Curl", 5, 10, 15, RPE, "lb", false, 75),
+            ex("Leg Extension", 5, 12, 15, RPE, "lb", false, 60),
+            ex("Calf Raise", 5, 15, 25, RPE, "lb", false, 60) ]},
+    1: { name: "Push A", type: "lift", cardio: { min: 0 },
+      ex: [ ex("Chest Press", 5, 8, 12, RPE, "lb", false, 90),
+            ex("Shoulder Press", 5, 8, 12, RPE, "lb", false, 90),
+            ex("Lateral Raise", 5, 12, 20, RPE, "lb", false, 60),
+            ex("Triceps Extension", 5, 12, 15, RPE, "lb", false, 60) ]},
+    2: { name: "Pull A", type: "lift", cardio: { min: 0 },
+      ex: [ ex("Lat Pulldown", 5, 8, 12, RPE, "lb", false, 90),
+            ex("Seated Row", 5, 8, 12, RPE, "lb", false, 90),
+            ex("Rear-Delt Pec Deck", 5, 12, 20, RPE, "lb", false, 60),
+            ex("Biceps Curl", 5, 10, 15, RPE, "lb", false, 60) ]},
+    3: { name: "Legs B", type: "lift", cardio: { min: 0 },
+      ex: [ ex("Leg Press", 5, 6, 8, RPE, "lb", false, 120),
+            ex("Seated Leg Curl", 5, 8, 12, RPE, "lb", false, 90),
+            ex("Hip Abduction", 5, 12, 20, RPE, "lb", false, 60),
+            ex("Calf Raise", 5, 15, 25, RPE, "lb", false, 60) ]},
+    4: { name: "Push B", type: "lift", cardio: { min: 0 },
+      ex: [ ex("High-Incline Press", 5, 8, 12, RPE, "lb", false, 90),
+            ex("Pec Deck", 5, 10, 15, RPE, "lb", false, 60),
+            ex("Lateral Raise", 5, 12, 20, RPE, "lb", false, 60),
+            ex("Triceps Extension", 5, 12, 15, RPE, "lb", false, 60) ]},
+    5: { name: "Pull B", type: "lift", cardio: { min: 0 },
+      ex: [ ex("Wide-Grip Pulldown", 5, 8, 12, RPE, "lb", false, 90),
+            ex("Neutral-Grip Row", 5, 8, 12, RPE, "lb", false, 90),
+            ex("Rear-Delt Pec Deck", 5, 12, 20, RPE, "lb", false, 60),
+            ex("Biceps Curl", 5, 10, 15, RPE, "lb", false, 60) ]},
+    6: { name: "Delts & arms", type: "lift", cardio: { min: 0 },
+      ex: [ ex("Shoulder Press", 5, 8, 12, RPE, "lb", false, 90),
+            ex("Rear-Delt Pec Deck", 5, 12, 20, RPE, "lb", false, 60),
+            ex("Triceps Extension", 5, 12, 15, RPE, "lb", false, 60),
+            ex("Biceps Curl", 5, 10, 15, RPE, "lb", false, 60) ]}
   };
 
   /* Ifhrad's week: upper, lower, push, pull, legs from Monday, then the weekend walked
@@ -4193,6 +4194,73 @@
   ];
   var EX_ALTS = {
     /* ---- the week as it stands ---- */
+    "Chest Press": [
+      ["Incline press machine", "gym", "The backup on the plan. Same press, a little more upper chest."],
+      ["Smith machine flat press", "gym", "Bar on rails, so you can fail the last rep safely."],
+      ["Flat DB bench, 50 lb/hand", "home", "The dumbbells you own, if the machines are all taken."],
+      ["Cable press from hip height", "home", "Tension never drops through the range."],
+      ["Deficit push-up on handles", "home", "Bodyweight fallback. Feet up when it stops being hard."]
+    ],
+    "High-Incline Press": [
+      ["Machine chest press", "gym", "The backup on the plan. Flatter, and usually more of them free."],
+      ["Incline DB press, 50 lb/hand", "home", "The same angle with the dumbbells you own."],
+      ["Smith machine incline press", "gym", "Rails do the balancing; all of it goes into pressing."],
+      ["Low-to-high cable fly", "home", "Upper chest loaded at full stretch instead of at the top."]
+    ],
+    "Shoulder Press": [
+      ["Incline press machine", "gym", "The backup on the plan. Set the back as upright as it goes."],
+      ["Seated DB press, 35 lb/hand", "home", "Sitting down turns a core exercise into a shoulder one."],
+      ["Seated Smith or barbell press", "gym", "Load up; the rails keep the path honest."],
+      ["Seated Arnold press", "home", "More front-delt range if a straight press nags the joint."]
+    ],
+    "Lateral Raise": [
+      ["Light DB lateral raise", "home", "The backup on the plan. Light and slow beats heavy and swung."],
+      ["Cable lateral raise, one arm", "home", "Tension at the bottom, where a dumbbell has none."],
+      ["Lean-away DB raise, holding the rack", "home", "Longer range than standing up straight."],
+      ["Cable upright row to the collarbone", "home", "Delt and trap together when the raises are cooked."]
+    ],
+    "Triceps Extension": [
+      ["Cable pushdown", "home", "The backup on the plan. Straight bar is heavier than the rope."],
+      ["Overhead cable extension with a rope", "home", "Long head under stretch: the part that adds size."],
+      ["Skull crushers, 20 lb/hand", "home", "The same stretch lying down, with dumbbells."],
+      ["Close-grip machine or Smith press", "gym", "Heavy triceps when you would rather press than extend."]
+    ],
+    "Seated Row": [
+      ["Chest-supported row", "gym", "The backup on the plan. The pad keeps the lower back out of it."],
+      ["Single-arm cable row", "home", "The longest stretch of the lot. Let the shoulder travel."],
+      ["One-arm DB row, 65 lb", "home", "Brace a hand on the bench and row to the hip."],
+      ["Barbell row", "gym", "Heaviest of them, but the lower back is what caps it."]
+    ],
+    "Neutral-Grip Row": [
+      ["Chest-supported row", "gym", "The backup on the plan. Both sides at once, back out of it."],
+      ["Wide-grip seated row", "gym", "Same machine, more mid-back and rear delt."],
+      ["Single-arm cable row", "home", "One side at a time, and the most range of any of them."],
+      ["One-arm DB row, 65 lb", "home", "The dumbbell fallback."]
+    ],
+    "Rear-Delt Pec Deck": [
+      ["Cable face pull", "home", "The backup on the plan. Rear delt and mid-back together."],
+      ["Cable rear-delt fly, across the body", "home", "Full arc, pulling from where the muscle ends."],
+      ["Chest-supported DB rear fly on an incline", "home", "Light weight, high reps, pause at the top."],
+      ["Band pull-apart", "home", "Warm-up grade. A finisher, not the work."]
+    ],
+    "Biceps Curl": [
+      ["Cable curl, 79 lb", "home", "The backup on the plan. Constant tension, no swing."],
+      ["Bayesian curl (cable from behind you)", "home", "Biceps at full stretch, which is where it grows."],
+      ["Incline DB curl", "home", "The dumbbell version of that stretch."],
+      ["EZ-bar curl", "gym", "Simple and heavy when every cable is busy."]
+    ],
+    "Calf Raise": [
+      ["Leg press calf raise", "gym", "The backup on the plan. Heavy, and easy to control."],
+      ["Smith machine calf raise", "gym", "Bar across the knees or on the back, full stretch at the bottom."],
+      ["Standing calf raise", "gym", "Straight knee is the gastroc, a different muscle. Worth its own sets."],
+      ["Single-leg DB raise off a step", "home", "No machine, and the stretch is the point."]
+    ],
+    "Hip Abduction": [
+      ["Cable kickback", "home", "The backup on the plan. Glute from behind rather than the side."],
+      ["Banded lateral walk", "home", "Band above the knees, small steps, stay low."],
+      ["Seated band abduction", "home", "The machine with a band and a bench."],
+      ["Hip thrust", "gym", "Glutes from the front. Worth its own sets rather than instead."]
+    ],
     "Incline Chest Press": [
       ["Incline DB press, 50 lb/hand", "home", "The alternate on the plan. The same job with the dumbbells you own."],
       ["Smith machine incline press", "gym", "Rails do the balancing, so the last two reps are chest and nothing else."],
@@ -4213,8 +4281,9 @@
       ["Flat DB fly", "home", "Light, slow, and stop where the shoulder says."]
     ],
     "Lat Pulldown": [
-      ["Neutral-grip pulldown", "home", "The alternate on the plan: a V-handle on the same stack, easier on the elbows."],
-      ["Weighted or assisted pull-up", "gym", "More load per rep than any cable stack will give you."],
+      ["Assisted pull-up", "gym", "The backup on the plan. Same pattern, and the machine picks the load."],
+      ["Neutral-grip pulldown", "home", "A V-handle on the same stack, easier on the elbows."],
+      ["Weighted pull-up", "gym", "When bodyweight stops being eight hard reps, add a belt."],
       ["Chest-supported machine pulldown", "gym", "The pad takes the swing out, so the lats do all of it."],
       ["Single-arm cable pulldown, kneeling", "home", "A few more inches of stretch per rep, one side at a time."],
       ["Straight-arm pulldown", "home", "Lats only \u2014 the biceps stop stealing the set."]
@@ -4291,7 +4360,7 @@
       ["Bulgarian split squat", "home", "One leg at a time doubles whatever load you own."]
     ],
     "Leg Extension": [
-      ["DB split squat", "home", "The alternate on the plan. Quad-heavy, and you own the weights."],
+      ["DB split squat", "home", "The plan names no backup for this one, so here is the best of them."],
       ["Sissy squat", "home", "Quads at full stretch with no machine at all."],
       ["Hack squat, feet low", "gym", "Bias the quad on the squat if the machine is taken."],
       ["Belt squat, narrow stance", "home", "Quads with nothing on the spine."]
@@ -4303,7 +4372,7 @@
       ["Romanian deadlift", "home", "The hamstring at the hip rather than the knee. Worth doing as well."]
     ],
     "Leg Press": [
-      ["Hack squat, feet high", "gym", "The same high-and-wide bias with more depth at the hip."],
+      ["Hack squat", "gym", "The backup on the plan. The same push standing up, and usually free."],
       ["Pendulum squat", "gym", "The kindest path for the knee, and it loads the glute hard at the bottom."],
       ["Smith machine squat, feet forward", "gym", "The rails do the balancing; sit back into the heels."],
       ["Bulgarian split squat", "home", "One leg at a time doubles whatever load you own."],
@@ -4633,10 +4702,25 @@
       "M12 88H88", "M18 82H42", "M26 82V88", "M30 80L54 44", gDB(70, 68, 11),
       gArc(84, 62, 78, 38, 8, [-5, 4, 5, 4]) ]}
   };
+  /* The abduction machine is a seat with two pads that swing outwards -- the same
+     frame as the lateral raise, doing it with your knees. */
+  MACHINE_ART["Hip Abduction"] = { g: "legs", d: [
+    "M50 28V76", "M34 80H66", "M42 80V88", gRoll(50, 52, 5),
+    "M24 62H44", "M56 62H76", gArrowH(70, 34, 14), gArrowH(70, 66, 86) ]};
   MACHINE_ART["__cardio"] = { g: "post", d: [
     "M12 80H74", "M18 80L26 56H72L80 80", "M74 56V22", "M62 22H86", "M66 28H82",
     gArrowH(68, 34, 58) ]};
   Object.keys(MACHINE_ART).forEach(function (k) { EX_ART[k] = MACHINE_ART[k]; });
+  /* The Planet Fitness week names the same machines more plainly. A drawing is of
+     the movement, so these point at the one already drawn for it. */
+  var ART_SAME_AS = {
+    "Calf Raise": "Seated Calf Raise", "Chest Press": "Flat Chest Press",
+    "Shoulder Press": "Incline Chest Press", "High-Incline Press": "Incline Chest Press",
+    "Lateral Raise": "Machine Lateral Raise", "Triceps Extension": "Overhead Extension",
+    "Seated Row": "Iso-Lateral Row", "Neutral-Grip Row": "Iso-Lateral Row",
+    "Rear-Delt Pec Deck": "Reverse Pec Deck", "Biceps Curl": "Incline DB Curl"
+  };
+  Object.keys(ART_SAME_AS).forEach(function (k) { EX_ART[k] = EX_ART[ART_SAME_AS[k]]; });
   function exArt(name) { return EX_ART[name] || { g: "arms", d: [gDB(50,50,16), gArrowV(50,74,30)] }; }
 
   /* Node k sits on the rim, starting at the top and going clockwise. Positions are a
@@ -4990,7 +5074,12 @@
        means every new kind of page has to remember to add itself to that list.
        Naming the one thing to keep does not. */
     Array.from(list.children).forEach(function (n) { if (n !== cardioPage) n.remove(); });
-    if (prog.type === "cardio") { renderPagerDots(); return; }
+    /* And the cardio page steps out while the exercises are rebuilt: the pages used
+       to be inserted in front of it, which only works while it is in the list, and a
+       day that asks for no cardio takes it out of the list. They append in order and
+       it goes back on the end, which is where it always was. */
+    showCardioPage(list, false);
+    if (prog.type === "cardio") { showCardioPage(list, true); renderPagerDots(); return; }
 
     /* Two moves with no rest between them are a superset: you go A, B, A, B and the
        pair rests at the end. Two pages meant swiping back and forth between every
@@ -5022,7 +5111,7 @@
       if (!host && partnerOf[exIdx] != null) {
         host = document.createElement("div");
         host.className = "page ss-pair";
-        list.insertBefore(host, cardioPage);
+        list.appendChild(host);
         pairHost[exIdx] = host;
         pairHost[partnerOf[exIdx]] = host;
       }
@@ -5077,7 +5166,7 @@
             ' title="Other ways to do it" aria-label="Other ways to do it">\u21C4<span class="wide-only"> Swap</span></button>' +
         '</div>' +
         '<div class="set-grid">' + setsHtml + '</div>';
-      if (host) host.appendChild(block); else list.insertBefore(block, cardioPage);
+      if (host) host.appendChild(block); else list.appendChild(block);
 
       block.querySelector(".ex-name").onclick = function () { openExerciseHistory(this.getAttribute("data-exname")); };
       block.querySelector(".hist-act").onclick = function () { openExerciseHistory(this.getAttribute("data-exname")); };
@@ -5212,7 +5301,8 @@
       var a = blockOf[k], b = blockOf[pairWith[k]];
       if (a && b) a._pairOther = b;
     });
-    list.appendChild(cardioPage);          // cardio closes the session, so it closes the pager
+    /* Cardio closes the session, so it closes the pager -- on the days there is any. */
+    showCardioPage(list, daySaysCardio(prog));
     list.scrollLeft = 0;
     renderPagerDots();
     /* The shapes are sized from the box they are in, and that box has no height until
@@ -5454,14 +5544,41 @@
   /* A day whose cardio is "be on your feet for half an hour" rather than "this many
      minutes at this incline and this speed". */
   function cardioFree(prog) { return !!(prog && prog.cardio && prog.cardio.mode === "free"); }
+  /* Whether the day has anything to say about cardio. A plan with no walking in it
+     asks for nought every day, and a page that asks for nothing is a swipe to
+     nowhere on every one of them. A cardio day is of course always about cardio. */
+  function daySaysCardio(prog) {
+    if (!prog) return false;
+    if (prog.type === "cardio") return true;
+    return !!(prog.cardio && prog.cardio.min > 0);
+  }
+  /* In or out of the pager -- but never out of the document. Taking the node out
+     altogether left renderCardioPanel reading fields that no longer existed, which
+     threw before the first render finished and left the sign-in screen up. Hidden
+     beside the pager, it takes no layout and every lookup still finds it. */
+  function showCardioPage(list, wanted) {
+    var pg = document.getElementById("cardioPage");
+    if (!pg || !list) return;
+    pg.hidden = !wanted;
+    if (wanted) list.appendChild(pg);
+    else if (pg.parentNode === list) (list.parentNode || document.body).appendChild(pg);
+  }
 
   async function renderCardioPanel(prog, doc) {
     var free = cardioFree(prog);
     document.getElementById("cardioFields").classList.toggle("free", free);
     document.getElementById("cardioExpectedMin").textContent = prog.cardio.min + " min";
+    /* A programme need not say how: a day can ask for minutes and leave the incline
+       and the speed out, and this read them anyway -- "undefined% incline ·
+       undefined mph" on every day of a plan that does not walk. Each part of the
+       line is only there now when the plan has something to put in it. */
+    var how = [];
+    if (prog.cardio.incline != null) how.push(prog.cardio.incline + "% incline");
+    if (prog.cardio.speed != null) how.push(prog.cardio.speed + " mph");
+    how.push(prog.type === "cardio" ? "dedicated cardio day" : "after lifting");
     document.getElementById("cardioExpectedDetail").textContent = free
       ? (prog.cardio.note || "anything on your feet counts")
-      : (prog.cardio.incline + "% incline · " + prog.cardio.speed + " mph" + (prog.type === "cardio" ? " · dedicated cardio day" : " · after lifting"));
+      : how.join(" · ");
     document.getElementById("cardioMin").value = (doc.cardio && doc.cardio.min != null) ? doc.cardio.min : prog.cardio.min;
     /* The minutes box is pre-filled with what the day asks for, so reading it back
        would say every cardio was finished before it was started. What the tab wants
@@ -8728,7 +8845,7 @@
   var PROG_SLOT = "__prog";
   /* Bump this whenever a coded programme changes and the change should reach people
      who have edited a day. Stored edits older than it are dropped once. */
-  var PROGRAM_VERSION = 3;
+  var PROGRAM_VERSION = 4;
   var MY_PROG = null;
   var progDay = 1, progDraft = null;
 
