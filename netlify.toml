@@ -1,0 +1,23 @@
+# How this repo is served, so none of it has to be typed into a dashboard again.
+#
+# The Netlify account this site lived on was deleted in December 2026, and every
+# one of these settings went with it: the site answered "Site not found" and there
+# was nothing left to read the old configuration off. Keeping it here means a
+# rebuild is "import this repo" and nothing else.
+
+[build]
+  # There is no build step. The repo IS the site: every folder at the root --
+  # log, master, hifz, dokan, presentation.html and the rest -- is published as
+  # it stands, which is why the publish directory is the root and not a dist/.
+  publish = "."
+  functions = "netlify/functions"
+
+# The functions read three environment variables: SUPABASE_URL, SUPABASE_ANON_KEY
+# and ANTHROPIC_API_KEY. They are secrets and are set in the site's environment
+# variables in the dashboard -- never in this file, which is public in the repo.
+#
+# hifz-daily sets its own hourly schedule with `export const config` in the
+# function itself, so the schedule comes back on its own with the deploy.
+
+[build.processing]
+  skip_processing = true
