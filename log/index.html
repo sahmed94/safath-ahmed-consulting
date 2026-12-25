@@ -61,6 +61,16 @@
   .lock-down b { display: block; font-size: 13.5px; color: #FFC46B; margin-bottom: 4px; }
   .lock-down span { display: block; font-size: 12px; line-height: 1.5; color: var(--ink-dim); }
   .lock-down a { display: inline-block; margin-top: 8px; font-size: 12.5px; color: #FFC46B; }
+  /* A strip, not a dialog: it has to say the day is being kept without getting in
+     the way of keeping it. */
+  #offlineBar { display: flex; align-items: center; gap: 9px; padding: 7px 14px;
+    background: rgba(255,170,60,0.13); border-bottom: 1px solid rgba(255,170,60,0.35); }
+  #offlineBar[hidden] { display: none; }
+  #offlineBar b { font-family: var(--font-head); font-size: 11px; letter-spacing: .1em;
+    text-transform: uppercase; color: #FFC46B; }
+  #offlineBar span { flex: 1 1 auto; font-size: 11.5px; color: var(--ink-dim);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #offlineBar a { flex: 0 0 auto; font-size: 11.5px; color: #FFC46B; }
 
   /* 150px of padding existed to clear a floating share bar and a tab bar on a page
      that scrolled. The page does not scroll any more: the card owns the screen. */
@@ -1907,6 +1917,11 @@
 </div>
 
 <div id="app">
+  <!-- Only up when the database is not answering: see setOffline. -->
+  <div id="offlineBar" hidden>
+    <b>Offline</b><span id="offlineBarNote">Logging to this phone</span>
+    <a id="offlineBarLink" target="_blank" rel="noopener">Restore</a>
+  </div>
   <header class="top">
     <div class="mark">AAS <span>LOG</span></div>
     <div style="display:flex; align-items:center; gap:10px;">
@@ -3002,6 +3017,76 @@
   }
   /* Straight from the server, past the cache. A write has to know what it is about to
      replace, and the cache is exactly the thing that does not. */
+  /* ---- working without the database ----
+     The sign-in token lives in this browser, not in the project, so a paused or
+     unreachable back end does not actually log you out: it only stops the days
+     loading and saving. Every day read or written is kept here as well, so the app
+     opens on what it last knew and goes on taking sets, and the days that never
+     reached the cloud are remembered by name and pushed up the moment it answers. */
+  var OFFLINE = false, offlineSeen = false;
+  function dayStoreKey(key) { return "aaslog:day:" + (currentProfileId || "anon") + ":" + key; }
+  function dirtyStoreKey() { return "aaslog:dirty:" + (currentProfileId || "anon"); }
+  function readLocalDay(key) {
+    try { var raw = localStorage.getItem(dayStoreKey(key)); return raw ? JSON.parse(raw) : null; }
+    catch (e) { return null; }
+  }
+  function writeLocalDay(key, doc) {
+    try { localStorage.setItem(dayStoreKey(key), JSON.stringify(doc)); } catch (e) {}
+  }
+  function dirtyDays() {
+    try { return JSON.parse(localStorage.getItem(dirtyStoreKey()) || "[]") || []; } catch (e) { return []; }
+  }
+  function markDirty(key, on) {
+    var list = dirtyDays().filter(function (k) { return k !== key; });
+    if (on) list.push(key);
+    try { localStorage.setItem(dirtyStoreKey(), JSON.stringify(list)); } catch (e) {}
+  }
+  function setOffline(on) {
+    if (OFFLINE === on) return;
+    OFFLINE = on;
+    if (on) offlineSeen = true;
+    paintOfflineBar();
+    if (!on) flushDirtyDays();
+  }
+  function paintOfflineBar() {
+    var bar = document.getElementById("offlineBar");
+    if (!bar) return;
+    bar.hidden = !OFFLINE;
+    if (OFFLINE) {
+      var n = dirtyDays().length;
+      var note = document.getElementById("offlineBarNote");
+      if (note) note.textContent = n ? n + (n === 1 ? " day" : " days") + " waiting to sync"
+                                     : "Logging to this phone";
+    }
+  }
+  /* Everything logged while the database was away, sent once it is back. One flush
+     at a time -- two of them racing would each read the list the other is clearing --
+     and tried again on a timer, because a day can be queued a moment after a flush
+     has already walked past it. */
+  var flushing = false;
+  async function flushDirtyDays() {
+    if (flushing || !currentProfileId) return;
+    flushing = true;
+    try { await flushDirtyDaysOnce(); } finally { flushing = false; }
+  }
+  async function flushDirtyDaysOnce() {
+    var list = dirtyDays();
+    for (var i = 0; i < list.length; i++) {
+      var k = list[i], doc = readLocalDay(k);
+      if (!doc) { markDirty(k, false); continue; }
+      try {
+        await supabase.from("days").upsert({
+          user_id: currentProfileId, date: k, weight: doc.weight, cardio: doc.cardio, sets: doc.sets,
+          session_seconds: doc.sessionSeconds, cardio_photo_url: doc.cardioPhoto ? doc.cardioPhoto.url : null
+        }, { onConflict: "user_id,date" });
+        markDirty(k, false);
+      } catch (e) { setOffline(true); break; }
+    }
+    paintOfflineBar();
+  }
+  /* While anything is still waiting, keep trying. This is the only thing that gets a
+     day up once the project is restored without the app being touched again. */
+  setInterval(function () { if (dirtyDays().length) flushDirtyDays(); }, 20000);
   async function readDayRow(key) {
     try {
       var { data } = await supabase.from("days").select("*").eq("user_id", currentProfileId).eq("date", key).maybeSingle();
@@ -3010,8 +3095,21 @@
   }
   async function getDayDoc(key) {
     if (cache[key]) return cache[key];
-    var doc = rowToDoc(await readDayRow(key));
+    var row = null, failed = false;
+    try { row = await readDayRow(key); } catch (e) { failed = true; }
+    if (row == null) {
+      /* No row and no answer are different things, and only one of them should
+         throw away what this device already has. A day the cloud has never heard of
+         reads as an empty doc; a cloud that did not answer reads as what we last saw. */
+      var local = readLocalDay(key);
+      if (local && (failed || OFFLINE || dirtyDays().indexOf(key) !== -1)) {
+        cache[key] = local;
+        return local;
+      }
+    }
+    var doc = rowToDoc(row);
     cache[key] = doc;
+    if (row) writeLocalDay(key, doc);
     return doc;
   }
 
@@ -3034,7 +3132,13 @@
   }
   async function mutateDay(key, change) {
     return queueDayWrite(key, async function () {
-      var doc = rowToDoc(await readDayRow(key));
+      var row = null, failed = false;
+      try { row = await readDayRow(key); } catch (e) { failed = true; }
+      var doc = row ? rowToDoc(row) : null;
+      if (!doc) {
+        var local = readLocalDay(key);
+        doc = (local && (failed || OFFLINE || dirtyDays().indexOf(key) !== -1)) ? local : rowToDoc(null);
+      }
       change(doc);
       cache[key] = doc;
       /* Every weight written anywhere comes through here, so this is the one place
@@ -3042,12 +3146,21 @@
          figure -- and so the day's calorie target -- reading the previous one until
          something else happened to redraw the whole app. */
       recomputeLatestWeight();
+      /* On this device before anything else: a set is not lost because a server is. */
+      writeLocalDay(key, doc);
       try {
         await supabase.from("days").upsert({
           user_id: currentProfileId, date: key, weight: doc.weight, cardio: doc.cardio, sets: doc.sets,
           session_seconds: doc.sessionSeconds, cardio_photo_url: doc.cardioPhoto ? doc.cardioPhoto.url : null
         }, { onConflict: "user_id,date" });
-      } catch (e) {}
+        markDirty(key, false);
+        if (OFFLINE) setOffline(false);
+        else if (dirtyDays().length) flushDirtyDays();
+      } catch (e) {
+        markDirty(key, true);
+        setOffline(true);
+      }
+      paintOfflineBar();
       return doc;
     });
   }
@@ -3548,6 +3661,12 @@
     document.getElementById("app").style.display = "block";
     sizeCards();
     document.getElementById("profileNameBtn").textContent = displayName + " · Sign out";
+    var obl = document.getElementById("offlineBarLink");
+    if (obl) {
+      var pref = (String(SUPABASE_URL).match(/https?:\/\/([a-z0-9]+)\.supabase\./i) || [])[1];
+      obl.href = pref ? "https://supabase.com/dashboard/project/" + pref : "https://supabase.com/dashboard";
+    }
+    paintOfflineBar();
     await loadPlan();
     await seedHistoricalWeights();
     await renderAll();
@@ -9770,7 +9889,18 @@
       var { data } = await supabase.auth.getSession();
       if (data && data.session && data.session.user) {
         var uid = data.session.user.id;
-        var dispName = await loadProfileName(uid, data.session.user.user_metadata && data.session.user.user_metadata.name);
+        var metaName = data.session.user.user_metadata && data.session.user.user_metadata.name;
+        /* The token is held in this browser, so it still says who you are when the
+           project does not answer. Only the name lookup needs the database, and a
+           missing name is no reason to put you back on the sign-in screen. */
+        var dispName;
+        try {
+          dispName = await loadProfileName(uid, metaName);
+        } catch (e) {
+          if (!backendUnreachable(e)) throw e;
+          setOffline(true);
+          dispName = metaName || (data.session.user.email || "").split("@")[0] || "You";
+        }
         await selectProfile(uid, dispName, data.session.user.email);
         return;
       }
