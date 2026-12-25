@@ -53,6 +53,14 @@
   .lock-btn:active { transform: translateY(1px); }
   .lock-note { margin-top: 16px; font-size: 12px; line-height: 1.5; color: var(--ink-faint); }
   .lock-error { margin-top: 10px; font-size: 13px; color: var(--bad); min-height: 18px; }
+  /* The one thing worth shouting about on this screen: the sign-in is fine and the
+     database is off. Told apart, these are two completely different afternoons. */
+  .lock-down { margin-top: 12px; padding: 12px 13px; border-radius: 12px; text-align: left;
+    border: 1px solid rgba(255,170,60,0.45); background: rgba(255,170,60,0.10); }
+  .lock-down[hidden] { display: none; }
+  .lock-down b { display: block; font-size: 13.5px; color: #FFC46B; margin-bottom: 4px; }
+  .lock-down span { display: block; font-size: 12px; line-height: 1.5; color: var(--ink-dim); }
+  .lock-down a { display: inline-block; margin-top: 8px; font-size: 12.5px; color: #FFC46B; }
 
   /* 150px of padding existed to clear a floating share bar and a tab bar on a page
      that scrolled. The page does not scroll any more: the card owns the screen. */
@@ -1887,6 +1895,13 @@
     <div class="field" style="text-align:left;"><label>Password</label><input type="password" id="authPassword" class="lock-input" style="font-size:15px; letter-spacing:normal; text-align:left;" placeholder="••••••••" autocomplete="current-password"></div>
     <button class="lock-btn" id="authBtn">Continue</button>
     <div class="lock-error" id="authError"></div>
+    <!-- Only ever on screen when the back end did not answer: see backendUnreachable. -->
+    <div class="lock-down" id="authDown" hidden>
+      <b>The database is not answering.</b>
+      <span>This is not your password. A free Supabase project pauses itself after seven
+      idle days, and nothing works until it is restored — one button, no charge.</span>
+      <a id="authDownLink" target="_blank" rel="noopener">Open the Supabase dashboard</a>
+    </div>
     <div class="lock-note" id="authNote">Enter your email and password. New here? Fill in your name too and we'll create your account.</div>
   </div>
 </div>
@@ -3552,6 +3567,28 @@
     document.getElementById("authError").textContent = "";
   }
 
+  /* A paused or unreachable project does not answer "wrong password" -- it does not
+     answer at all, and the sign-in below read that silence as a bad password. The two
+     look identical from the outside and are nothing alike: one is your typing, the
+     other is the database being switched off. */
+  function backendUnreachable(e) {
+    if (!e) return false;
+    if (e.name === "AuthRetryableFetchError") return true;
+    if (typeof e.status === "number" && e.status >= 500) return true;
+    var m = String((e && e.message) || e || "");
+    return /failed to fetch|network\s*error|load failed|fetch failed|timed? ?out|ERR_|unreachable|service unavailable/i.test(m);
+  }
+  function showBackendDown() {
+    var el = document.getElementById("authDown");
+    if (!el || !el.hidden) return;
+    var link = document.getElementById("authDownLink");
+    /* The project reference is already in the page -- it is half of the public URL
+       this app talks to -- so the link can point at the right project. */
+    var ref = (String(SUPABASE_URL).match(/https?:\/\/([a-z0-9]+)\.supabase\./i) || [])[1];
+    if (link) link.href = ref ? "https://supabase.com/dashboard/project/" + ref
+                              : "https://supabase.com/dashboard";
+    el.hidden = false;
+  }
   function wireAuth() {
     var btn = document.getElementById("authBtn");
     var err = document.getElementById("authError");
@@ -3571,7 +3608,19 @@
       btn.textContent = "Please wait…"; btn.disabled = true;
 
       // Try signing in first.
-      var signInRes = await supabase.auth.signInWithPassword({ email: email, password: password });
+      var signInRes;
+      try {
+        signInRes = await supabase.auth.signInWithPassword({ email: email, password: password });
+      } catch (netErr) {
+        signInRes = { error: netErr };
+      }
+      /* Before anything is blamed on the password. */
+      if (signInRes && signInRes.error && backendUnreachable(signInRes.error)) {
+        showBackendDown();
+        err.textContent = "The database is not answering \u2014 your password is not the problem.";
+        btn.textContent = "Continue"; btn.disabled = false;
+        return;
+      }
 
       if (signInRes.data && signInRes.data.user) {
         var uid = signInRes.data.user.id;
@@ -9729,6 +9778,7 @@
       /* A thrown render used to drop you back on the sign-in screen with no sign that
          anything had gone wrong, which looked exactly like a failed password. */
       console.error("Could not restore the session:", e);
+      if (backendUnreachable(e)) showBackendDown();
     }
     document.getElementById("authScreen").style.display = "flex";
   }
