@@ -3,200 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Safath Ahmed Consulting — Work &amp; Resources</title>
+<title>Safath Ahmed Consulting &mdash; Work &amp; Resources</title>
 <meta name="description" content="Process consulting, custom apps and free resources for growing organizations.">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,340..600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 :root{
-  --navy:#1C3663; --navy-d:#152A4E;
-  --teal:#27706E; --indigo:#4B2BC8; --blue:#1660CC; --green:#2E7D32;
-  --gold:#BF9000; --gold-l:#E3C25C; --gold-tint:#F4EDD6;
-  --tint:#DDE5EE; --tint-2:#EDF1F6;
-  --ink:#16203A; --paper:#FFFFFF; --muted:#5A6378; --line:rgba(22,32,58,.13);
-  --serif:'Fraunces', serif; --sans:'IBM Plex Sans', sans-serif; --mono:'IBM Plex Mono', monospace;
+  --navy:#1C3663; --teal:#1C6B68; --blue:#1457BF; --green:#2A7230; --gold:#A97E07;
+  --ink:#16203A; --muted:#5E6679; --faint:#949BAA; --line:rgba(22,32,58,.11);
+  --sans:'IBM Plex Sans',sans-serif; --mono:'IBM Plex Mono',monospace;
 }
 *{box-sizing:border-box;}
-body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;}
-@media (prefers-reduced-motion: reduce){ *{transition-duration:.01ms !important; animation-duration:.01ms !important;} }
-a{color:inherit;}
-:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
-.wrap{max-width:1180px; margin:0 auto; padding:0 30px;}
-@media (max-width:640px){ .wrap{padding:0 18px;} }
+body{margin:0; background:#fff; color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.45; -webkit-font-smoothing:antialiased;}
+@media (prefers-reduced-motion:reduce){ *{transition-duration:.01ms !important;} }
+:focus-visible{outline:2px solid var(--gold); outline-offset:3px;}
+.wrap{max-width:1200px; margin:0 auto; padding:0 32px;}
 
-/* ---------- TITLE BLOCK, like the slide header ---------- */
-.slide-head{display:flex; align-items:flex-start; gap:18px; padding:26px 0 20px;}
-.chip{flex:0 0 auto; background:var(--navy); color:#fff; font-weight:700; font-size:17px; letter-spacing:.06em;
-  padding:12px 16px; line-height:1;}
-.slide-head h1{margin:0; font-family:var(--sans); font-weight:700; font-size:clamp(23px,3.1vw,33px); letter-spacing:-0.01em; line-height:1.15;}
-.slide-head .sub{margin:5px 0 0; font-weight:600; font-size:14.5px; color:var(--teal);}
-.slide-head .right{margin-left:auto; text-align:right; font-family:var(--mono); font-size:11.5px; color:var(--muted); line-height:1.9; flex:0 0 auto;}
-.slide-head .right a{text-decoration:none;}
-.slide-head .right a:hover{color:var(--gold);}
-@media (max-width:760px){ .slide-head{flex-wrap:wrap; gap:12px;} .slide-head .right{margin-left:0; text-align:left; width:100%;} }
+.top{display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 22px; padding:30px 0 4px;}
+.top h1{margin:0; font-size:clamp(24px,3.1vw,33px); font-weight:700; letter-spacing:-0.022em; color:var(--navy);}
+.top .sub{font-weight:600; font-size:14.5px; color:var(--teal);}
+.top .me{margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:16px;}
+.top .me a{color:inherit; text-decoration:none;}
+.top .me a:hover{color:var(--gold);}
 
-/* ---------- COLOUR-BLOCK PANELS ---------- */
-.row{display:grid; gap:12px; margin-bottom:14px; align-items:start;}
-.row.res{align-items:stretch;}
-.r4{grid-template-columns:repeat(4,1fr);}
-.r3{grid-template-columns:repeat(3,1fr);}
-@media (max-width:980px){ .r4,.r3{grid-template-columns:repeat(2,1fr);} }
-@media (max-width:560px){ .r4,.r3{grid-template-columns:1fr;} }
-.panel{display:flex; flex-direction:column;}
-.res .panel{min-height:100%;}
-.phead{padding:11px 14px 12px; color:#fff;}
-.phead .lbl{display:block; font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; opacity:.8; margin-bottom:3px;}
-.phead b{display:block; font-weight:700; font-size:16.5px; line-height:1.25;}
-.c-navy{background:var(--navy);} .c-teal{background:var(--teal);} .c-indigo{background:var(--indigo);}
-.c-blue{background:var(--blue);} .c-green{background:var(--green);} .c-gold{background:var(--gold);}
-.pbody{background:var(--tint); padding:4px 0 6px;}
-.res .pbody{flex:1 1 auto;}
-.pbody.lite{background:var(--tint-2);}
-.pbody a{display:block; padding:9px 14px; text-decoration:none; border-bottom:1px solid rgba(255,255,255,.75); transition:background .15s, padding-left .15s;}
-.pbody a:last-child{border-bottom:0;}
-.pbody a:hover{background:rgba(255,255,255,.85); padding-left:18px;}
-.pbody .nm{display:block; font-weight:600; font-size:15px; letter-spacing:-0.005em;}
-.pbody .ds{display:block; font-size:12.5px; color:var(--muted); line-height:1.4; margin-top:1px;}
-.mark{display:inline-block; margin-left:6px; font-family:var(--mono); font-size:9px; letter-spacing:.08em; padding:1px 5px; vertical-align:1px;}
-.m-login{background:#fff; color:#9C5B3C; border:1px solid rgba(156,91,60,.4);}
-.m-todo{background:#fff; color:#8A6A00; border:1px dashed rgba(138,106,0,.6);}
-.pbody.grid3{display:grid; grid-template-columns:repeat(3,1fr); column-gap:0; padding:0;}
-.pbody.grid3 a{border-bottom:1px solid rgba(255,255,255,.75);}
-@media (max-width:860px){ .pbody.grid3{grid-template-columns:repeat(2,1fr);} }
-@media (max-width:560px){ .pbody.grid3{grid-template-columns:1fr;} }
-.m-out{color:var(--muted); font-family:var(--mono); font-size:11px; float:right;}
-.dt{display:block; margin-top:3px; font-family:var(--mono); font-size:10.5px; letter-spacing:.03em; color:#7A8396;}
+h2{margin:0; display:flex; align-items:baseline; gap:10px; font-size:12.5px; font-weight:700;
+   letter-spacing:.14em; text-transform:uppercase; padding:0 0 8px;}
+h2 .note{font-family:var(--mono); font-size:10px; font-weight:400; letter-spacing:.05em;
+         color:var(--faint); text-transform:none; margin-left:auto; white-space:nowrap;}
+.grp{border-top:3px solid currentColor; padding-top:5px;}
+.g-navy{color:var(--navy);} .g-teal{color:var(--teal);} .g-blue{color:var(--blue);}
+.g-green{color:var(--green);} .g-gold{color:var(--gold);}
 
-/* resource panels carry a little more copy */
-.res .pbody{padding:12px 14px 13px; background:var(--gold-tint);}
-.res .pbody p{margin:0; font-size:13px; color:#5B4F2A; line-height:1.45;}
-.res .pbody .mark{margin:9px 0 0; display:inline-block;}
-.res a.whole{display:block; text-decoration:none; height:100%;}
-.res a.whole:hover .phead{filter:brightness(1.12);}
+.grp a{display:flex; align-items:flex-start; gap:10px; color:var(--ink); text-decoration:none;
+       padding:7px 0; border-bottom:1px solid var(--line); transition:transform .14s;}
+.grp a:hover{transform:translateX(3px);}
+.grp a:hover .nm{color:currentColor;}
+.grp a:hover .ic{background:currentColor; color:#fff;}
+.ic{flex:0 0 auto; width:28px; height:28px; padding:4px; border-radius:50%;
+    border:1.5px solid currentColor; margin-top:1px; transition:background .14s, color .14s;}
+.tx{flex:1 1 auto; min-width:0;}
+.nm{display:block; font-weight:600; font-size:15px; letter-spacing:-0.005em; color:var(--ink); transition:color .14s;}
+.ds{display:block; font-size:12.5px; color:var(--muted); line-height:1.35;}
+.dt{flex:0 0 auto; font-family:var(--mono); font-size:10px; color:var(--faint); padding-top:4px; white-space:nowrap;}
+.ar{font-family:var(--mono); font-size:10.5px; color:var(--faint);}
+.tag{font-family:var(--mono); font-size:8.5px; letter-spacing:.08em; padding:1px 4px; margin-left:6px;
+     vertical-align:1.5px; border:1px solid var(--line); color:var(--muted);}
+.tag.todo{color:var(--gold); border:1px dashed currentColor;}
 
-/* ---------- STRIPS ---------- */
-.value{display:flex; flex-wrap:wrap; align-items:baseline; gap:12px; background:var(--gold-tint); border-left:5px solid var(--gold); padding:11px 16px; margin:16px 0 0;}
-.value b{font-weight:700; font-size:12px; letter-spacing:.11em; text-transform:uppercase; color:#6E5600;}
-.value span{font-size:14.5px; color:#4A4433;}
-.goldrule{height:4px; background:var(--gold);}
-.footbar{background:var(--navy-d); color:#fff;}
-.footbar .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:13px; padding-bottom:13px;}
-.footbar .l{font-weight:600; font-size:13.5px;}
-.footbar .c{font-family:var(--mono); font-size:11px; letter-spacing:.07em; color:var(--gold-l);}
-.footbar .r{font-family:var(--mono); font-size:12px; display:flex; flex-wrap:wrap; gap:14px;}
-.footbar a{color:#fff; text-decoration:none;}
-.footbar a:hover{color:var(--gold-l);}
-.tiny{padding:13px 0 20px; font-family:var(--mono); font-size:10.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between;}
-.tiny a{color:#8A6A00; text-decoration:none;}
+.free{margin-top:24px;}
+.free .cols a{border-bottom:0;}
+.free .nm{color:var(--gold); font-size:15.5px;}
+.cols{display:grid; grid-template-columns:repeat(4,1fr); gap:0 28px;}
+.cols3{display:grid; grid-template-columns:repeat(3,1fr); gap:26px 28px; align-items:start; margin-top:26px;}
+.wide{margin-top:26px;}
+.rows3{display:grid; grid-template-columns:repeat(3,1fr); gap:0 28px;}
+.rows3 h2{grid-column:1/-1;}
+@media (max-width:1000px){ .cols,.cols3,.rows3{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:580px){ .cols,.cols3,.rows3{grid-template-columns:1fr; gap:20px;} .wrap{padding:0 18px;} .top .me{margin-left:0; width:100%;} }
+
+.q{margin:28px 0 0; padding-bottom:14px; font-size:14.5px; color:var(--muted);}
+.q b{color:var(--gold); font-size:11.5px; letter-spacing:.13em; text-transform:uppercase; margin-right:10px;}
+.gold{height:4px; background:var(--gold);}
+.bar{background:var(--navy); color:#fff;}
+.bar .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:12px; padding-bottom:12px;}
+.bar b{font-size:13.5px; font-weight:600;}
+.bar .mid{font-family:var(--mono); font-size:10.5px; letter-spacing:.07em; color:#E3C25C;}
+.bar .me{font-family:var(--mono); font-size:11.5px; display:flex; flex-wrap:wrap; gap:14px;}
+.bar a{color:#fff; text-decoration:none;}
+.bar a:hover{color:#E3C25C;}
+.end{display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding:12px 0 22px;
+     font-family:var(--mono); font-size:10.5px; color:var(--faint);}
+.end a{color:var(--gold); text-decoration:none;}
 </style>
 </head>
 <body>
 
-<div class="wrap slide-head">
-  <div class="chip">AAS</div>
-  <div>
-    <h1>Work &amp; Resources</h1>
-    <p class="sub">Everything I've built and everything I give away — all of it live, most of it free</p>
-  </div>
-  <div class="right">
-    <a href="mailto:Ahmed.Safath@gmail.com">Ahmed.Safath@gmail.com</a><br>
-    <a href="tel:+15713097035">(571) 309-7035</a> &middot; <a href="https://www.linkedin.com/in/safath-ahmed/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
-  </div>
+<div class="wrap top">
+  <h1>Work &amp; Resources</h1>
+  <span class="sub">Everything I've built and everything I give away</span>
+  <span class="me">
+    <a href="mailto:Ahmed.Safath@gmail.com">Ahmed.Safath@gmail.com</a>
+    <a href="tel:+15713097035">(571) 309-7035</a>
+    <a href="https://www.linkedin.com/in/safath-ahmed/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+  </span>
 </div>
 
 <div class="wrap">
 
-  <!-- FREE RESOURCES, gold, full width -->
-  <div class="row r4 res">
-    <a class="panel whole" href="#">
-      <div class="phead c-gold"><span class="lbl">Kit &middot; free</span><b>Handover Kit</b></div>
-      <div class="pbody"><p>The one-pager, step-by-step guide and scoreboard I leave behind, as a blank template.</p><span class="mark m-todo">TODO &mdash; POST URL</span></div>
-    </a>
-    <a class="panel whole" href="#">
-      <div class="phead c-gold"><span class="lbl">How-to &middot; free</span><b>Document a process</b></div>
-      <div class="pbody"><p>How to get a process out of the one person who knows it, before they resign.</p><span class="mark m-todo">TODO &mdash; POST URL</span></div>
-    </a>
-    <a class="panel whole" href="#">
-      <div class="phead c-gold"><span class="lbl">Build &middot; free</span><b>Custom apps, no charge</b></div>
-      <div class="pbody"><p>I build small working apps for people who need one and can't pay. Tell me what you'd use.</p><span class="mark m-todo">TODO &mdash; POST URL</span></div>
-    </a>
-    <a class="panel whole" href="https://www.linkedin.com/in/safath-ahmed/" target="_blank" rel="noopener">
-      <div class="phead c-gold"><span class="lbl">Follow</span><b>LinkedIn &#8599;</b></div>
-      <div class="pbody"><p>New kits and write-ups go out there first. No gate, no form &mdash; if it's useful, use it.</p></div>
-    </a>
+  <div class="grp g-gold free">
+    <h2>Free resources<span class="note">published on LinkedIn &middot; no gate, no form</span></h2>
+    <div class="cols">
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 3h6v4H9z"/><path d="M9 12h6M9 16h4"/></g></svg><span class="tx"><span class="nm">Handover Kit<span class="tag todo">TODO</span></span><span class="ds">The one-pager, guide and scoreboard I leave behind</span></span><span class="dt"></span></a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h7M10 16h5"/></g></svg><span class="tx"><span class="nm">Document a process<span class="tag todo">TODO</span></span><span class="ds">Getting it out of the one person who knows it</span></span><span class="dt"></span></a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="12" rx="1"/><path d="M4 13h16M12 9v12"/><path d="M12 9c-3 0-5-1-5-3s3-2 5 3c2-5 5-4 5-2s-2 2-5 2z"/></g></svg><span class="tx"><span class="nm">Custom apps, no charge<span class="tag todo">TODO</span></span><span class="ds">Small working apps for people who need one</span></span><span class="dt"></span></a>
+      <a href="https://www.linkedin.com/in/safath-ahmed/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 11v6M8 8v.01M12 17v-4a2 2 0 0 1 4 0v4"/></g></svg><span class="tx"><span class="nm">Follow on LinkedIn <span class="ar">&#8599;</span></span><span class="ds">New kits and write-ups go out there first</span></span><span class="dt"></span></a>
+    </div>
   </div>
 
-  <!-- THE WORK -->
-  <div class="row r3">
+  <div class="cols3">
 
-    <div class="panel">
-      <div class="phead c-navy"><span class="lbl">Nonprofit &middot; national</span><b>Programs</b></div>
-      <div class="pbody">
-        <a href="https://icnacsj.org/muslim-prisoner-support-project/" target="_blank" rel="noopener">
-          <span class="nm">ICNA CSJ <span class="m-out">&#8599;</span></span>
-          <span class="ds">Muslim Prisoner Support — 44 states, 400+ facilities</span></a>
-        <a href="https://cars4jannah.org/" target="_blank" rel="noopener">
-          <span class="nm">Cars4Jannah <span class="m-out">&#8599;</span></span>
-          <span class="ds">Vehicle donation — $500K+ raised</span></a>
-      </div>
+    <div class="grp g-navy">
+      <h2>Programs</h2>
+      <a href="https://icnacsj.org/muslim-prisoner-support-project/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></g></svg><span class="tx"><span class="nm">ICNA CSJ <span class="ar">&#8599;</span></span><span class="ds">Muslim Prisoner Support &mdash; 44 states</span></span><span class="dt"></span></a>
+      <a href="https://cars4jannah.org/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16v-3l2-5h10l2 5v3"/><rect x="4" y="15" width="16" height="4" rx="1"/><path d="M8 19v2M16 19v2M7 13h10"/></g></svg><span class="tx"><span class="nm">Cars4Jannah <span class="ar">&#8599;</span></span><span class="ds">Vehicle donation &mdash; $500K+ raised</span></span><span class="dt"></span></a>
     </div>
 
-    <div class="panel">
-      <div class="phead c-teal"><span class="lbl">Built free &middot; 2 live</span><b>Custom apps</b></div>
-      <div class="pbody">
-        <a href="/log/"><span class="nm">AAS Log <span class="mark m-login">LOGIN</span></span>
-          <span class="ds">Training &amp; meal tracker, offline-first</span><span class="dt">25 Dec 2026</span></a>
-        <a href="/hifz/"><span class="nm">AAS Hifz <span class="mark m-login">LOGIN</span></span>
-          <span class="ds">Quran memorisation, student &amp; teacher</span><span class="dt">27 Sep 2026</span></a>
-      </div>
+    <div class="grp g-teal">
+      <h2>Custom apps<span class="note">built free</span></h2>
+      <a href="/log/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 16v-4M12 16V8M16 16v-6"/></g></svg><span class="tx"><span class="nm">AAS Log<span class="tag">LOGIN</span></span><span class="ds">Training &amp; meal tracker</span></span><span class="dt">25 Dec 2026</span></a>
+      <a href="/hifz/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 20a3 3 0 0 1 3-3h6"/></g></svg><span class="tx"><span class="nm">AAS Hifz<span class="tag">LOGIN</span></span><span class="ds">Quran memorisation</span></span><span class="dt">27 Sep 2026</span></a>
     </div>
 
-    <div class="panel">
-      <div class="phead c-green"><span class="lbl">AccountabilityaaS</span><b>YouTube</b></div>
-      <div class="pbody">
-        <a href="https://www.youtube.com/@AccountabilityaaS_C" target="_blank" rel="noopener">
-          <span class="nm">Cooking <span class="m-out">&#8599;</span></span><span class="ds">@AccountabilityaaS_C</span></a>
-        <a href="https://www.youtube.com/@AccountabilityaaS_F" target="_blank" rel="noopener">
-          <span class="nm">Fitness <span class="m-out">&#8599;</span></span><span class="ds">@AccountabilityaaS_F</span></a>
-        <a href="https://www.youtube.com/@AccountabilityaaS_A" target="_blank" rel="noopener">
-          <span class="nm">Knowledge <span class="m-out">&#8599;</span></span><span class="ds">@AccountabilityaaS_A</span></a>
-      </div>
+    <div class="grp g-green">
+      <h2>YouTube<span class="note">AccountabilityaaS</span></h2>
+      <a href="https://www.youtube.com/@AccountabilityaaS_C" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s1 3-1 5-3 3-3 6a4 4 0 0 0 8 0c0-2-1-3-1-3s3 1 3 4a6 6 0 0 1-12 0c0-5 6-7 6-12z"/></g></svg><span class="tx"><span class="nm">Cooking <span class="ar">&#8599;</span></span><span class="ds">@AccountabilityaaS_C</span></span><span class="dt"></span></a>
+      <a href="https://www.youtube.com/@AccountabilityaaS_F" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></g></svg><span class="tx"><span class="nm">Fitness <span class="ar">&#8599;</span></span><span class="ds">@AccountabilityaaS_F</span></span><span class="dt"></span></a>
+      <a href="https://www.youtube.com/@AccountabilityaaS_A" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.3.3-.5.7-.5 1.1v1H9v-1c0-.4-.2-.8-.5-1.1A6 6 0 0 1 12 3z"/></g></svg><span class="tx"><span class="nm">Knowledge <span class="ar">&#8599;</span></span><span class="ds">@AccountabilityaaS_A</span></span><span class="dt"></span></a>
     </div>
 
   </div>
 
+  <div class="grp g-blue wide">
+    <div class="rows3">
+      <h2>Client sites<span class="note">6 businesses</span></h2>
+      <a href="/naz/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10v-7H7z"/><path d="M7 13a4 4 0 0 1-.5-7.9A3.5 3.5 0 0 1 12 3a3.5 3.5 0 0 1 5.5 2.1A4 4 0 0 1 17 13"/></g></svg><span class="tx"><span class="nm">Naz Syed Catering</span><span class="ds">Pakistani catering, DMV</span></span><span class="dt">24 Sep 2026</span></a>
+      <a href="/cateringforyou/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="14" height="10" rx="2"/><path d="M3 11h2M19 11h2M9 6l.8-2M15 6l-.8-2M12 6V4"/></g></svg><span class="tx"><span class="nm">Halal Home Taste</span><span class="ds">Halal catering &amp; events</span></span><span class="dt">11 Sep 2026</span></a>
+      <a href="/mikail/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7L4 14v4h4l7-7"/></g></svg><span class="tx"><span class="nm">Lawrence Worldwide</span><span class="ds">Construction &amp; craftsmen</span></span><span class="dt">06 Sep 2026</span></a>
+      <a href="/babar/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 6-10 6-10z"/></g></svg><span class="tx"><span class="nm">Kenilworth Car Wash</span><span class="ds">Wash, truck wash &amp; detail</span></span><span class="dt">04 Sep 2026</span></a>
+      <a href="/barry/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5.5a4.5 4.5 0 0 1-6 5.6L7 18a2 2 0 0 1-3-3l6.9-7a4.5 4.5 0 0 1 5.6-6l-2.9 2.9.9 3 3 .9z"/></g></svg><span class="tx"><span class="nm">Straight Path Auto</span><span class="ds">Maintenance &amp; repair</span></span><span class="dt">04 Sep 2026</span></a>
+      <a href="/sadik/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M15 12v2"/></g></svg><span class="tx"><span class="nm">Sadik Rent A Car</span><span class="ds">Car rental, Kishoreganj BD</span></span><span class="dt">15 Sep 2026</span></a>
+    </div>
+  </div>
+
+  <p class="q"><b>The question</b>If one person left tomorrow, would you be fine? If the answer isn't yes, it's worth a conversation.</p>
 </div>
 
-<div class="wrap">
-  <div class="panel wide">
-    <div class="phead c-blue"><span class="lbl">6 businesses</span><b>Client sites</b></div>
-    <div class="pbody grid3">
-        <a href="/naz/"><span class="nm">Naz Syed Catering</span><span class="ds">Pakistani catering, DMV · EN/UR</span><span class="dt">24 Sep 2026</span></a>
-        <a href="/cateringforyou/"><span class="nm">Halal Home Taste</span><span class="ds">Halal catering &amp; event food</span><span class="dt">11 Sep 2026</span></a>
-        <a href="/mikail/"><span class="nm">Lawrence Worldwide</span><span class="ds">Construction &amp; craftsman services</span><span class="dt">06 Sep 2026</span></a>
-        <a href="/babar/"><span class="nm">Kenilworth Car Wash</span><span class="ds">Wash, truck wash &amp; detailing</span><span class="dt">04 Sep 2026</span></a>
-        <a href="/barry/"><span class="nm">Straight Path Auto</span><span class="ds">Auto maintenance &amp; repair</span><span class="dt">04 Sep 2026</span></a>
-        <a href="/sadik/"><span class="nm">Sadik Rent A Car</span><span class="ds">Car rental, Kishoreganj BD</span><span class="dt">15 Sep 2026</span></a>
-    </div>
-  </div>
+<div class="gold"></div>
+<div class="bar"><div class="wrap">
+  <b>Safath Ahmed Consulting</b>
+  <span class="mid">PMP CERTIFIED &#9733; 15 YEARS &#9733; $48M+ OVERSIGHT &#9733; DMV, NATIONWIDE</span>
+  <span class="me">
+    <a href="mailto:Ahmed.Safath@gmail.com">Ahmed.Safath@gmail.com</a>
+    <a href="tel:+15713097035">(571) 309-7035</a>
+    <a href="https://wa.me/15713097035" target="_blank" rel="noopener">WhatsApp &#8599;</a>
+  </span>
+</div></div>
 
-  <div class="value"><b>The question</b><span>If one person left tomorrow, would you be fine? If the answer isn't yes, it's worth a conversation.</span></div>
-</div>
-<div class="goldrule"></div>
-
-<div class="footbar">
-  <div class="wrap">
-    <span class="l">Safath Ahmed Consulting</span>
-    <span class="c">PMP CERTIFIED &#9733; 15 YEARS &#9733; $48M+ OVERSIGHT &#9733; DMV, NATIONWIDE</span>
-    <span class="r">
-      <a href="mailto:Ahmed.Safath@gmail.com">Ahmed.Safath@gmail.com</a>
-      <a href="tel:+15713097035">(571) 309-7035</a>
-      <a href="https://wa.me/15713097035" target="_blank" rel="noopener">WhatsApp &#8599;</a>
-    </span>
-  </div>
-</div>
-
-<div class="wrap"><div class="tiny">
-  <span>© 2026 Safath Ahmed Consulting</span>
+<div class="wrap"><div class="end">
+  <span>&copy; 2026 Safath Ahmed Consulting</span>
   <span><a href="/master/">Site directory</a></span>
 </div></div>
 
