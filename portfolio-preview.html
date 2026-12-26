@@ -93,6 +93,17 @@ section.band{padding:72px 0;}
 .li-strip p{margin:0; font-size:14.5px; color:var(--muted-invert); max-width:58ch;}
 .li-strip .btn-primary{background:var(--paper); color:var(--deep);}
 .li-strip .btn-primary:hover{background:var(--brass-soft);}
+.chan-head{display:flex; align-items:baseline; gap:13px; margin:44px 0 18px; padding-bottom:11px; border-bottom:1px solid var(--line-invert);}
+.chan-head h3{font-size:19px;}
+.chan-head span{font-family:var(--mono); font-size:11.5px; letter-spacing:.04em; color:var(--muted-invert);}
+.chan-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+@media (max-width:900px){ .chan-grid{grid-template-columns:1fr;} }
+.chan{display:flex; align-items:flex-start; gap:14px; padding:18px 20px; border:1px solid var(--line-invert); border-radius:var(--radius); background:rgba(255,255,255,0.035); text-decoration:none; transition:background .2s, border-color .2s, transform .15s;}
+.chan:hover{background:rgba(255,255,255,0.085); border-color:var(--brass-soft); transform:translateY(-2px);}
+.chan svg{flex:0 0 auto; width:22px; height:22px; margin-top:2px;}
+.chan svg *{fill:none; stroke:var(--brass-soft); stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round;}
+.chan b{display:block; font-family:var(--serif); font-weight:560; font-size:17.5px; letter-spacing:-0.01em; color:var(--paper);}
+.chan small{display:block; margin-top:4px; font-family:var(--mono); font-size:11px; color:var(--muted-invert); word-break:break-all;}
 
 /* ---------- WORK ---------- */
 .group{margin-bottom:46px;}
@@ -141,8 +152,8 @@ footer a{color:var(--brass-text); text-decoration:none;}
   </div>
   <div class="credentials-bar">
     <div class="marquee-viewport"><div class="credentials-track">
-      <div class="cred-set"><strong>PORTFOLIO</strong><span class="sep">|</span><a href="#work">ICNA CSJ — 44 states, 400+ facilities</a><span class="sep">·</span><a href="#work">Cars4Jannah — $500K+ raised</a><span class="sep">|</span>PMP Certified<span class="sep">·</span>15 Years — Private, Public &amp; Nonprofit<span class="sep">|</span>$48M+ Program Oversight<span class="sep">·</span>Based in the DMV</div>
-      <div class="cred-set"><strong>PORTFOLIO</strong><span class="sep">|</span><a href="#work">ICNA CSJ — 44 states, 400+ facilities</a><span class="sep">·</span><a href="#work">Cars4Jannah — $500K+ raised</a><span class="sep">|</span>PMP Certified<span class="sep">·</span>15 Years — Private, Public &amp; Nonprofit<span class="sep">|</span>$48M+ Program Oversight<span class="sep">·</span>Based in the DMV</div>
+      <div class="cred-set"><strong>PORTFOLIO</strong><span class="sep">|</span><a href="https://icnacsj.org/muslim-prisoner-support-project/" target="_blank" rel="noopener">ICNA CSJ — 44 states, 400+ facilities ↗</a><span class="sep">·</span><a href="https://cars4jannah.org/" target="_blank" rel="noopener">Cars4Jannah — $500K+ raised ↗</a><span class="sep">|</span>PMP Certified<span class="sep">·</span>15 Years — Private, Public &amp; Nonprofit<span class="sep">|</span>$48M+ Program Oversight<span class="sep">·</span>Based in the DMV</div>
+      <div class="cred-set"><strong>PORTFOLIO</strong><span class="sep">|</span><a href="https://icnacsj.org/muslim-prisoner-support-project/" target="_blank" rel="noopener">ICNA CSJ — 44 states, 400+ facilities ↗</a><span class="sep">·</span><a href="https://cars4jannah.org/" target="_blank" rel="noopener">Cars4Jannah — $500K+ raised ↗</a><span class="sep">|</span>PMP Certified<span class="sep">·</span>15 Years — Private, Public &amp; Nonprofit<span class="sep">|</span>$48M+ Program Oversight<span class="sep">·</span>Based in the DMV</div>
     </div></div>
   </div>
 </header>
@@ -190,7 +201,7 @@ footer a{color:var(--brass-text); text-decoration:none;}
       <a class="res" href="#" data-slot="apps">
         <span class="res-tag">Free build</span>
         <h3>Custom apps, built free</h3>
-        <p>I build small working apps for organizations that need one and can't pay for one. Two of them are in the work below. Tell me what you'd use.</p>
+        <p>I build small working apps for organizations that need one and can&rsquo;t pay for one. Both of the ones below started that way. Tell me what you&rsquo;d use.</p>
         <span class="todo">TODO — paste LinkedIn post URL</span>
         <span class="res-go">See how it works ↗</span>
       </a>
@@ -198,7 +209,14 @@ footer a{color:var(--brass-text); text-decoration:none;}
 
     <div class="li-strip">
       <p>New kits and write-ups go out on LinkedIn first. Follow along there, or email me and I'll send the next one straight to you.</p>
-      <a class="btn btn-primary" href="#" data-slot="profile">Follow on LinkedIn ↗</a>
+      <a class="btn btn-primary" href="https://www.linkedin.com/in/safath-ahmed/" target="_blank" rel="noopener">Follow on LinkedIn ↗</a>
+    </div>
+
+    <div class="chan-head"><h3>YouTube</h3><span>3 channels &middot; AccountabilityaaS</span></div>
+    <div class="chan-grid">
+      <a class="chan" href="https://www.youtube.com/@AccountabilityaaS_C" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.2l5 2.8-5 2.8z"/></svg><span><b>Cooking</b><small>@AccountabilityaaS_C</small></span></a>
+      <a class="chan" href="https://www.youtube.com/@AccountabilityaaS_F" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.2l5 2.8-5 2.8z"/></svg><span><b>Fitness</b><small>@AccountabilityaaS_F</small></span></a>
+      <a class="chan" href="https://www.youtube.com/@AccountabilityaaS_A" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.2l5 2.8-5 2.8z"/></svg><span><b>Knowledge</b><small>@AccountabilityaaS_A</small></span></a>
     </div>
   </div>
 </section>
@@ -208,31 +226,25 @@ footer a{color:var(--brass-text); text-decoration:none;}
     <div class="sec-head">
       <div>
         <div class="eyebrow">Selected work</div>
-        <h2>Eleven things, all live.</h2>
+        <h2>Ten things, all live.</h2>
       </div>
-      <p class="sec-note">Consulting instances, custom applications, and sites built for small businesses across the DMV and beyond.</p>
+      <p class="sec-note">National nonprofit programs, working applications built free, and sites built for small businesses across the DMV and beyond.</p>
     </div>
 
     <div class="group">
-      <div class="group-head"><h3>Consulting</h3><span>3 instances</span></div>
+      <div class="group-head"><h3>Programs</h3><span>Nonprofit, national</span></div>
       <div class="cards">
-        <a class="card" href="/consulting/">
-          <span class="pill">Audience-neutral</span>
-          <h4>Process Consulting</h4>
-          <p>The core offer: document what's undocumented, build the playbooks, hand it to a trained team.</p>
-          <div class="card-foot"><span class="path">/consulting/</span><span>View ↗</span></div>
+        <a class="card" href="https://icnacsj.org/muslim-prisoner-support-project/" target="_blank" rel="noopener">
+          <span class="pill">44 states &middot; 400+ facilities</span>
+          <h4>ICNA CSJ — Muslim Prisoner Support</h4>
+          <p>Program operations for a national prisoner support project: intake, volunteer coordination and chaplaincy reaching 400+ correctional facilities across 44 states.</p>
+          <div class="card-foot"><span class="path">icnacsj.org</span><span>Visit &#8599;</span></div>
         </a>
-        <a class="card" href="/muslim-orgs/">
-          <span class="pill">Masajid &amp; nonprofits</span>
-          <h4>Muslim Organizations</h4>
-          <p>The same process work, written for masajid and Islamic nonprofits and the donor trust they depend on.</p>
-          <div class="card-foot"><span class="path">/muslim-orgs/</span><span>View ↗</span></div>
-        </a>
-        <a class="card" href="/dokan/">
-          <span class="pill">EN / BN</span>
-          <h4>Dokan Digital</h4>
-          <p>Digital setup for bazaar shops, in English and Bengali — getting a shop online from nothing.</p>
-          <div class="card-foot"><span class="path">/dokan/</span><span>View ↗</span></div>
+        <a class="card" href="https://cars4jannah.org/" target="_blank" rel="noopener">
+          <span class="pill">$500K+ raised</span>
+          <h4>Cars4Jannah</h4>
+          <p>Vehicle donation program — the process and systems behind more than half a million dollars raised.</p>
+          <div class="card-foot"><span class="path">cars4jannah.org</span><span>Visit &#8599;</span></div>
         </a>
       </div>
     </div>
