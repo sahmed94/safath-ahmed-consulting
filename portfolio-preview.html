@@ -73,6 +73,18 @@ ul.links a:hover .go{opacity:1;}
 .todo{font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; color:#B07A14; border:1px dashed rgba(176,122,20,.5); border-radius:var(--radius); padding:1px 5px; flex:0 0 auto;}
 .col-note{margin:9px 0 0; font-size:12.5px; color:var(--muted); line-height:1.5;}
 
+/* the free stuff gets the full width, because it is the point of the page */
+.res-band{padding:26px 0 30px; border-bottom:1px solid var(--line);}
+.res-row{display:grid; grid-template-columns:repeat(4,1fr); gap:0 26px; margin-top:14px;}
+@media (max-width:860px){ .res-row{grid-template-columns:repeat(2,1fr); gap:20px 26px;} }
+@media (max-width:520px){ .res-row{grid-template-columns:1fr; gap:16px;} }
+.res-item{display:block; padding:12px 0 2px; border-top:2px solid var(--brass-soft); text-decoration:none; transition:border-color .18s;}
+.res-item:hover{border-top-color:var(--teal);}
+.res-item:hover .rn{color:var(--teal);}
+.rn{display:block; font-family:var(--serif); font-size:19px; font-weight:560; letter-spacing:-0.01em; transition:color .18s;}
+.rd{display:block; margin-top:4px; font-size:13px; color:var(--muted); line-height:1.45;}
+.rm{display:inline-block; margin-top:9px;}
+
 /* ---------- FOOT ---------- */
 .foot-band{background:var(--deep); color:var(--paper);}
 .foot-band .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding-top:22px; padding-bottom:22px;}
@@ -110,20 +122,36 @@ footer a{color:var(--brass-text); text-decoration:none;}
 
 <div class="motif-divider"></div>
 
+<div class="wrap res-band">
+  <div class="col-head">Free resources <span>Published on LinkedIn &middot; no gate, no form</span></div>
+  <div class="res-row">
+    <a class="res-item" href="#">
+      <span class="rn">Handover Kit</span>
+      <span class="rd">The one-pager, step-by-step guide and scoreboard, as a blank template.</span>
+      <span class="todo rm">TODO &mdash; post URL</span>
+    </a>
+    <a class="res-item" href="#">
+      <span class="rn">Document a process</span>
+      <span class="rd">How to get a process out of the one person who knows it.</span>
+      <span class="todo rm">TODO &mdash; post URL</span>
+    </a>
+    <a class="res-item" href="#">
+      <span class="rn">Free custom apps</span>
+      <span class="rd">I build small working apps at no cost. Tell me what you&rsquo;d use.</span>
+      <span class="todo rm">TODO &mdash; post URL</span>
+    </a>
+    <a class="res-item" href="https://www.linkedin.com/in/safath-ahmed/" target="_blank" rel="noopener">
+      <span class="rn">Follow on LinkedIn &#8599;</span>
+      <span class="rd">New kits and write-ups go out there first.</span>
+    </a>
+  </div>
+</div>
+
 <div class="wrap">
-  <div class="cols">
+  <div class="cols" style="padding-top:34px;">
 
     <div>
-      <div class="col-head">Free resources <span>LinkedIn</span></div>
-      <ul class="links">
-        <li><a href="#"><span class="n">Handover Kit</span><span class="d">One-pager, guide &amp; scoreboard template</span><span class="todo">TODO</span></a></li>
-        <li><a href="#"><span class="n">Document a process</span><span class="d">How to get it out of someone's head</span><span class="todo">TODO</span></a></li>
-        <li><a href="#"><span class="n">Free custom apps</span><span class="d">I build small apps at no cost</span><span class="todo">TODO</span></a></li>
-        <li><a href="https://www.linkedin.com/in/safath-ahmed/" target="_blank" rel="noopener"><span class="n">Follow on LinkedIn</span><span class="d">New kits go out there first</span><span class="go">↗</span></a></li>
-      </ul>
-      <p class="col-note">No gate, no form. If it's useful, use it.</p>
-
-      <div class="col-head" style="margin-top:26px;">YouTube <span>AccountabilityaaS</span></div>
+      <div class="col-head">YouTube <span>AccountabilityaaS</span></div>
       <ul class="links">
         <li><a href="https://www.youtube.com/@AccountabilityaaS_C" target="_blank" rel="noopener"><span class="n">Cooking</span><span class="d">@AccountabilityaaS_C</span><span class="go">↗</span></a></li>
         <li><a href="https://www.youtube.com/@AccountabilityaaS_F" target="_blank" rel="noopener"><span class="n">Fitness</span><span class="d">@AccountabilityaaS_F</span><span class="go">↗</span></a></li>
