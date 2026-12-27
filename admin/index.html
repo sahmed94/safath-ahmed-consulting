@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Edit the front page &mdash; Safath Ahmed Consulting</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{--navy:#1C3663;--teal:#1C6B68;--blue:#1457BF;--green:#2A7230;--gold:#A97E07;
+      --ink:#16203A;--muted:#5E6679;--faint:#949BAA;--line:rgba(22,32,58,.14);--rust:#9C5B3C;
+      --sans:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;}
+*{box-sizing:border-box;}
+body{margin:0;background:#fff;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px;}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+h1{font-size:23px;margin:26px 0 2px;color:var(--navy);letter-spacing:-0.02em;}
+.lede{color:var(--muted);font-size:13.5px;margin:0 0 20px;}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 0 16px;border-bottom:3px solid var(--navy);}
+.bar .who{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:auto;}
+button{font-family:var(--sans);font-size:13.5px;font-weight:600;padding:7px 13px;border:1px solid var(--navy);
+       background:var(--navy);color:#fff;cursor:pointer;border-radius:2px;}
+button:hover{background:#142a50;}
+button.ghost{background:#fff;color:var(--navy);}
+button.ghost:hover{background:#F3F5F9;}
+button.danger{background:#fff;color:var(--rust);border-color:rgba(156,91,60,.5);}
+button.danger:hover{background:#FBF4F1;}
+button[disabled]{opacity:.5;cursor:default;}
+label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+input,select{width:100%;font-family:var(--sans);font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink);}
+input:focus,select:focus{border-color:var(--gold);}
+.grid{display:grid;gap:12px 14px;}
+.g2{grid-template-columns:1fr 1fr;} .g3{grid-template-columns:1.1fr 1.4fr .7fr;} .g4{grid-template-columns:1fr 1fr 1fr 1fr;}
+@media(max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr;}}
+.card{border:1px solid var(--line);border-radius:3px;padding:16px;margin:18px 0;}
+.card h2{margin:0 0 14px;font-size:12px;font-family:var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--gold);}
+.msg{padding:9px 12px;border-radius:2px;font-size:13.5px;margin:12px 0;}
+.msg.ok{background:#EFF6EF;color:#2A5E2E;border:1px solid #CBE2CC;}
+.msg.bad{background:#FBF1EE;color:#8A4027;border:1px solid #E8CDC2;}
+.msg.info{background:#F4F6FA;color:var(--muted);border:1px solid var(--line);}
+table{width:100%;border-collapse:collapse;margin-top:6px;}
+th{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line);}
+td{padding:7px 8px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle;}
+td.nm{font-weight:600;}
+td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
+.chip{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;
+      border:1px solid var(--line);padding:1px 5px;margin-right:4px;color:var(--muted);text-decoration:none;}
+.rowbtns{display:flex;gap:6px;justify-content:flex-end;}
+.rowbtns button{padding:4px 9px;font-size:12px;}
+.files{margin-top:4px;}
+.fileline{display:flex;gap:8px;align-items:center;margin-bottom:7px;}
+.fileline input{flex:1 1 auto;}
+.fileline input.lbl{flex:0 0 120px;}
+.hint{font-size:12px;color:var(--faint);margin-top:5px;}
+.signin{max-width:360px;margin:60px auto;}
+#app{display:none;}
+.drop{border:1px dashed var(--line);border-radius:3px;padding:10px;text-align:center;font-size:13px;color:var(--muted);cursor:pointer;}
+.drop:hover{border-color:var(--gold);color:var(--gold);}
+</style>
+</head>
+<body>
+
+<!-- Sign in ------------------------------------------------------------- -->
+<div id="gate" class="wrap signin">
+  <h1>Edit the front page</h1>
+  <p class="lede">Sign in with the account you use for the log app.</p>
+  <div id="gateMsg"></div>
+  <div class="grid" style="gap:12px">
+    <div><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+    <div><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password"></div>
+    <button id="signin">Sign in</button>
+  </div>
+</div>
+
+<!-- Editor -------------------------------------------------------------- -->
+<div id="app" class="wrap">
+  <h1>Edit the front page</h1>
+  <p class="lede">Every row here is one line on accountabilityaas.com. Changes are live as soon as you save.</p>
+  <div class="bar">
+    <button id="newBtn">+ &nbsp;Add a link</button>
+    <a href="/" style="text-decoration:none"><button class="ghost" type="button">View the page</button></a>
+    <span class="who" id="who"></span>
+    <button class="ghost" id="signout">Sign out</button>
+  </div>
+  <div id="msg"></div>
+
+  <!-- the form, hidden until Add or Edit -->
+  <div class="card" id="form" style="display:none">
+    <h2 id="formTitle">Add a link</h2>
+    <div class="grid g3">
+      <div><label for="f-group">Section</label><select id="f-group"></select></div>
+      <div><label for="f-name">Name <span style="text-transform:none;letter-spacing:0">&mdash; the words people click</span></label><input id="f-name" placeholder="Free custom app: shift planner"></div>
+      <div><label for="f-icon">Icon</label><select id="f-icon"></select></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label for="f-url">Main link <span style="text-transform:none;letter-spacing:0">&mdash; the LinkedIn post, or a page on this site</span></label><input id="f-url" placeholder="https://lnkd.in/p/..."></div>
+      <div><label for="f-descr">Short line after the name</label><input id="f-descr" placeholder="Rota, swaps and no-shows"></div>
+    </div>
+    <div class="grid g4" style="margin-top:12px">
+      <div><label for="f-tag">Marker</label><input id="f-tag" placeholder="Kit, Login, Free"></div>
+      <div><label for="f-date">Date shown</label><input id="f-date" placeholder="22 Dec 2026"></div>
+      <div><label for="f-sort">Order</label><input id="f-sort" type="number" value="0"></div>
+      <div><label for="f-hidden">Visible?</label>
+        <select id="f-hidden"><option value="false">Shown on the page</option><option value="true">Hidden for now</option></select></div>
+    </div>
+
+    <div style="margin-top:16px">
+      <label>Attachments &mdash; the PowerPoint, the zip, anything else on the same line</label>
+      <div class="files" id="files"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button class="ghost" type="button" id="addFile">Add a link by hand</button>
+        <label class="drop" for="upl" style="margin:0;text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:13px;padding:7px 13px">
+          Upload a file&hellip;
+        </label>
+        <input id="upl" type="file" multiple style="display:none">
+      </div>
+      <p class="hint">Uploads go to your Supabase storage and get a public link. A label of PPT, ZIP or PDF keeps the line short.</p>
+    </div>
+
+    <div style="display:flex;gap:9px;margin-top:18px">
+      <button id="save">Save</button>
+      <button class="ghost" id="cancel">Cancel</button>
+      <span style="flex:1 1 auto"></span>
+      <button class="danger" id="del" style="display:none">Delete this link</button>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Name</th><th>Section</th><th>Attachments</th><th>Order</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="hint" id="count"></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var URL_ = "https://awtaswsjtzorwqknymtj.supabase.co";
+  var KEY  = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF3dGFzd3NqdHpvcndxa255bXRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyNzM4NTksImV4cCI6MjEwNTg0OTg1OX0.8JsMq44f6rn6wOhq5tQkipgFRzzXF7vpJ3onEoSfIng";
+  var BUCKET = "portfolio-files";
+  var GROUPS = [
+    { id: "linkedin", name: "LinkedIn" }, { id: "programs", name: "Programs" },
+    { id: "apps", name: "Custom apps" },  { id: "youtube", name: "YouTube" },
+    { id: "clients", name: "Client sites" }
+  ];
+  var ICONS = ["shield","users","car","chart","book","flame","dumbbell","bulb","chef","pot",
+               "hammer","drop","wrench","key","clipboard","doc","gift","link","dot"];
+
+  if (!window.supabase) {
+    // The library is served from a CDN; without it nothing here can work, and
+    // a thrown error would leave a blank page with no explanation.
+    document.getElementById("gateMsg").innerHTML =
+      '<div class="msg bad">Could not load the database library. Check the connection and reload.</div>';
+    return;
+  }
+  var db = window.supabase.createClient(URL_, KEY);
+  var $ = function (id) { return document.getElementById(id); };
+  var editing = null, rows = [];
+
+  function say(where, text, kind) {
+    $(where).innerHTML = text ? '<div class="msg ' + (kind || "info") + '">' + esc(text) + "</div>" : "";
+  }
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function down(e) {
+    // A paused or unreachable project should not read as a wrong password.
+    var m = String((e && e.message) || e || "");
+    return (e && e.name === "AuthRetryableFetchError") ||
+           /failed to fetch|network|load failed|fetch failed|unreachable|service unavailable/i.test(m);
+  }
+
+  GROUPS.forEach(function (g) {
+    var o = document.createElement("option"); o.value = g.id; o.textContent = g.name;
+    $("f-group").appendChild(o);
+  });
+  ICONS.forEach(function (i) {
+    var o = document.createElement("option"); o.value = i; o.textContent = i;
+    $("f-icon").appendChild(o);
+  });
+
+  /* ---- attachments -------------------------------------------------- */
+  function fileRow(label, url) {
+    var d = document.createElement("div");
+    d.className = "fileline";
+    d.innerHTML = '<input class="lbl" placeholder="PPT" value="' + esc(label || "") + '">' +
+                  '<input placeholder="https://..." value="' + esc(url || "") + '">' +
+                  '<button class="ghost" type="button">Remove</button>';
+    d.querySelector("button").onclick = function () { d.remove(); };
+    $("files").appendChild(d);
+    return d;
+  }
+  function readFiles() {
+    var out = [];
+    [].forEach.call($("files").children, function (d) {
+      var ins = d.querySelectorAll("input");
+      var label = ins[0].value.trim(), url = ins[1].value.trim();
+      if (url) out.push({ label: label || "File", url: url });
+    });
+    return out;
+  }
+  $("addFile").onclick = function () { fileRow("", ""); };
+
+  $("upl").onchange = function () {
+    var list = [].slice.call(this.files || []);
+    if (!list.length) return;
+    this.value = "";
+    say("msg", "Uploading " + list.length + " file(s)\u2026", "info");
+    var done = 0, failed = [];
+    list.forEach(function (file) {
+      var safe = file.name.replace(/[^A-Za-z0-9._-]+/g, "-");
+      var path = Date.now() + "-" + Math.random().toString(36).slice(2, 7) + "-" + safe;
+      db.storage.from(BUCKET).upload(path, file, { upsert: false }).then(function (res) {
+        done++;
+        if (res.error) { failed.push(file.name); }
+        else {
+          var pub = db.storage.from(BUCKET).getPublicUrl(path);
+          var ext = (safe.split(".").pop() || "file").toUpperCase().slice(0, 4);
+          fileRow(ext, (pub && pub.data && pub.data.publicUrl) || "");
+        }
+        if (done === list.length) {
+          say("msg", failed.length ? "Could not upload: " + failed.join(", ")
+                                   : "Uploaded. The links are in the list below.",
+              failed.length ? "bad" : "ok");
+        }
+      });
+    });
+  };
+
+  /* ---- the form ------------------------------------------------------ */
+  function openForm(r) {
+    editing = r || null;
+    $("formTitle").textContent = r ? "Edit this link" : "Add a link";
+    $("f-group").value = (r && r.group_id) || "linkedin";
+    $("f-name").value  = (r && r.name) || "";
+    $("f-icon").value  = (r && r.icon) || "dot";
+    $("f-url").value   = (r && r.url) || "";
+    $("f-descr").value = (r && r.descr) || "";
+    $("f-tag").value   = (r && r.tag) || "";
+    $("f-date").value  = (r && r.shown_date) || "";
+    $("f-sort").value  = r ? r.sort : rows.length;
+    $("f-hidden").value = r && r.hidden ? "true" : "false";
+    $("files").innerHTML = "";
+    ((r && r.extras) || []).forEach(function (x) { fileRow(x.label, x.url); });
+    $("del").style.display = r ? "inline-block" : "none";
+    $("form").style.display = "block";
+    $("f-name").focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function closeForm() { $("form").style.display = "none"; editing = null; }
+  $("newBtn").onclick = function () { openForm(null); };
+  $("cancel").onclick = function () { closeForm(); say("msg", ""); };
+
+  $("save").onclick = function () {
+    var name = $("f-name").value.trim();
+    if (!name) { say("msg", "Give it a name \u2014 that is the part people click.", "bad"); return; }
+    var body = {
+      group_id: $("f-group").value, name: name, icon: $("f-icon").value,
+      url: $("f-url").value.trim(), descr: $("f-descr").value.trim(),
+      tag: $("f-tag").value.trim(), shown_date: $("f-date").value.trim(),
+      sort: parseInt($("f-sort").value, 10) || 0,
+      hidden: $("f-hidden").value === "true", extras: readFiles()
+    };
+    $("save").disabled = true;
+    var q = editing ? db.from("site_links").update(body).eq("id", editing.id)
+                    : db.from("site_links").insert(body);
+    q.then(function (res) {
+      $("save").disabled = false;
+      if (res.error) { say("msg", "Could not save: " + res.error.message, "bad"); return; }
+      closeForm(); say("msg", "Saved. The front page shows it now.", "ok"); load();
+    });
+  };
+
+  $("del").onclick = function () {
+    if (!editing) return;
+    if (!window.confirm('Delete "' + editing.name + '" from the page?')) return;
+    db.from("site_links").delete().eq("id", editing.id).then(function (res) {
+      if (res.error) { say("msg", "Could not delete: " + res.error.message, "bad"); return; }
+      closeForm(); say("msg", "Deleted.", "ok"); load();
+    });
+  };
+
+  /* ---- the list ------------------------------------------------------ */
+  function load() {
+    db.from("site_links").select("*").order("group_id").order("sort").then(function (res) {
+      if (res.error) {
+        say("msg", down(res.error) ? "The database is not answering \u2014 try again in a moment."
+                                   : "Could not load: " + res.error.message, "bad");
+        return;
+      }
+      rows = res.data || [];
+      var names = {}; GROUPS.forEach(function (g) { names[g.id] = g.name; });
+      $("rows").innerHTML = rows.map(function (r) {
+        var files = ((r.extras) || []).map(function (x) {
+          return '<a class="chip" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
+                 esc(x.label || "File") + "</a>";
+        }).join("") || '<span class="sm">&mdash;</span>';
+        return "<tr>" +
+          '<td class="nm">' + esc(r.name) + (r.hidden ? ' <span class="chip">hidden</span>' : "") +
+            '<div class="sm">' + esc(r.url) + "</div></td>" +
+          "<td>" + esc(names[r.group_id] || r.group_id) + "</td>" +
+          "<td>" + files + "</td>" +
+          '<td class="sm">' + r.sort + "</td>" +
+          '<td><div class="rowbtns"><button class="ghost" data-id="' + r.id + '">Edit</button></div></td>' +
+        "</tr>";
+      }).join("");
+      [].forEach.call($("rows").querySelectorAll("button[data-id]"), function (b) {
+        b.onclick = function () {
+          var r = rows.filter(function (x) { return x.id === b.getAttribute("data-id"); })[0];
+          if (r) openForm(r);
+        };
+      });
+      $("count").textContent = rows.length + " link" + (rows.length === 1 ? "" : "s") +
+        " \u00b7 the page builds its own columns from these counts.";
+    });
+  }
+
+  /* ---- who is here --------------------------------------------------- */
+  function show(session) {
+    $("gate").style.display = "none";
+    $("app").style.display = "block";
+    $("who").textContent = (session.user && session.user.email) || "";
+    load();
+  }
+  $("signin").onclick = function () {
+    var email = $("email").value.trim(), pass = $("pass").value;
+    if (!email || !pass) { say("gateMsg", "Email and password, please.", "bad"); return; }
+    $("signin").disabled = true;
+    db.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+      $("signin").disabled = false;
+      if (res.error) {
+        say("gateMsg", down(res.error)
+          ? "The database is not answering \u2014 your password is not the problem."
+          : "That did not work: " + res.error.message, "bad");
+        return;
+      }
+      show(res.data.session);
+    });
+  };
+  $("pass").addEventListener("keydown", function (e) { if (e.key === "Enter") $("signin").click(); });
+  $("signout").onclick = function () {
+    db.auth.signOut().then(function () { location.reload(); });
+  };
+
+  db.auth.getSession().then(function (res) {
+    if (res.data && res.data.session) show(res.data.session);
+  }).catch(function () { /* the sign-in form is already showing */ });
+})();
+</script>
+</body>
+</html>

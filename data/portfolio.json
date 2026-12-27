@@ -1,0 +1,130 @@
+{
+  "_comment": "Every entry on the front page. Add a line here and re-run scripts/build-portfolio.py; never hand-edit the generated HTML. 'path' is a directory in this repo and its date comes from the last commit touching it. 'url' is somewhere else and carries no date unless you give one.",
+  "supabase_anon_key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF3dGFzd3NqdHpvcndxa255bXRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyNzM4NTksImV4cCI6MjEwNTg0OTg1OX0.8JsMq44f6rn6wOhq5tQkipgFRzzXF7vpJ3onEoSfIng",
+  "groups": [
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "colour": "gold",
+      "note": "kits, how-tos and write-ups &middot; free to download",
+      "entries": [
+        {
+          "name": "Masjid Security Grant Kit",
+          "kind": "Kit",
+          "icon": "shield",
+          "url": "https://lnkd.in/p/eQbzKrZG"
+        }
+      ]
+    },
+    {
+      "id": "programs",
+      "name": "Programs",
+      "colour": "navy",
+      "entries": [
+        {
+          "name": "ICNA CSJ",
+          "desc": "Prisoner support, 44 states",
+          "icon": "users",
+          "url": "https://icnacsj.org/muslim-prisoner-support-project/"
+        },
+        {
+          "name": "Cars4Jannah",
+          "desc": "Vehicle donation, $500K+",
+          "icon": "car",
+          "url": "https://cars4jannah.org/"
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "name": "Custom apps",
+      "colour": "teal",
+      "note": "built free &middot; free to use",
+      "entries": [
+        {
+          "name": "AAS Log",
+          "desc": "Training &amp; meals",
+          "icon": "chart",
+          "path": "log",
+          "tag": "Login"
+        },
+        {
+          "name": "AAS Hifz",
+          "desc": "Quran memorisation",
+          "icon": "book",
+          "path": "hifz",
+          "tag": "Login"
+        }
+      ]
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "colour": "green",
+      "note": "AccountabilityaaS &middot; free",
+      "entries": [
+        {
+          "name": "Cooking",
+          "desc": "@AccountabilityaaS_C",
+          "icon": "flame",
+          "url": "https://www.youtube.com/@AccountabilityaaS_C"
+        },
+        {
+          "name": "Fitness",
+          "desc": "@AccountabilityaaS_F",
+          "icon": "dumbbell",
+          "url": "https://www.youtube.com/@AccountabilityaaS_F"
+        },
+        {
+          "name": "Knowledge",
+          "desc": "@AccountabilityaaS_A",
+          "icon": "bulb",
+          "url": "https://www.youtube.com/@AccountabilityaaS_A"
+        }
+      ]
+    },
+    {
+      "id": "clients",
+      "name": "Client sites",
+      "colour": "blue",
+      "entries": [
+        {
+          "name": "Naz Syed Catering",
+          "desc": "Pakistani catering, DMV",
+          "icon": "chef",
+          "path": "naz"
+        },
+        {
+          "name": "Halal Home Taste",
+          "desc": "Halal catering &amp; events",
+          "icon": "pot",
+          "path": "cateringforyou"
+        },
+        {
+          "name": "Lawrence Worldwide",
+          "desc": "Construction",
+          "icon": "hammer",
+          "path": "mikail"
+        },
+        {
+          "name": "Kenilworth Car Wash",
+          "desc": "Wash &amp; detail",
+          "icon": "drop",
+          "path": "babar"
+        },
+        {
+          "name": "Straight Path Auto",
+          "desc": "Maintenance &amp; repair",
+          "icon": "wrench",
+          "path": "barry"
+        },
+        {
+          "name": "Sadik Rent A Car",
+          "desc": "Car rental, Kishoreganj",
+          "icon": "key",
+          "path": "sadik"
+        }
+      ]
+    }
+  ]
+}
