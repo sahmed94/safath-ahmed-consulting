@@ -235,31 +235,38 @@ a.n:hover{color:currentColor; text-decoration:underline; text-underline-offset:2
   }
   var MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6,
                  jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+  var WRITTEN = /^(?:(\d{1,2})\s+)?(?:([A-Za-z]{3,})\s+)?(\d{2,4})$/;
+
+  // "26" is this century, "98" the last. A two-digit year is how most people
+  // write one, and reading it as the year 26 AD would sink the entry.
+  function fourDigit(y) {
+    if (y.length === 4) return y;
+    var n = parseInt(y, 10);
+    return String(n <= 69 ? 2000 + n : 1900 + n);
+  }
 
   function oneDate(text, year) {
-    var t = String(text == null ? "" : text).trim();
+    var t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
     if (!t) return "";
-    if (year && !/\d{4}/.test(t)) t = t + " " + year;
-    // "22 Dec 2026", "Dec 2026" or "2026". A month with no day reads as its
-    // first, a year with no month as its January.
-    var m = /^(?:(\d{1,2})\s+)?([A-Za-z]{3,})\s+(\d{4})$/.exec(t);
-    if (m) {
-      var mo = MONTHS[m[2].slice(0, 3).toLowerCase()];
-      if (!mo) return "";
-      return m[3] + ("0" + mo).slice(-2) + ("0" + (m[1] || 1)).slice(-2);
-    }
-    return /^\d{4}$/.test(t) ? t + "0101" : "";
+    if (year && !/\d{2,4}/.test(t)) t = t + " " + year;
+    var m = WRITTEN.exec(t);
+    if (!m) return "";
+    var mo = m[2] ? MONTHS[m[2].slice(0, 3).toLowerCase()] : 1;
+    if (!mo) return "";
+    var day = m[1] ? parseInt(m[1], 10) : 1;
+    return fourDigit(m[3]) + ("0" + mo).slice(-2) + ("0" + day).slice(-2);
   }
 
   function dateKey(text) {
-    var t = String(text == null ? "" : text).trim();
+    var t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
     if (!t) return "";
     // A range sorts on where it ends: Sep to Dec 2026 ranks as Dec 2026.
     var parts = t.split(/\s*(?:--|[-\u2010-\u2015]|\bto\b)\s*/i)
                  .filter(function (p) { return p.trim(); });
     if (parts.length >= 2) {
-      var ys = parts[parts.length - 1].match(/\d{4}/) || parts[0].match(/\d{4}/);
-      var end = oneDate(parts[parts.length - 1], ys ? ys[0] : "");
+      var ys = parts[parts.length - 1].match(/\d{2,4}/g) ||
+               parts[0].match(/\d{2,4}/g);
+      var end = oneDate(parts[parts.length - 1], ys ? ys[ys.length - 1] : "");
       if (end) return end;
     }
     return oneDate(t, "");

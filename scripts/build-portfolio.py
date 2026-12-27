@@ -98,27 +98,48 @@ def glyph(name: str) -> str:
 
 
 DASHES = re.compile(r"\s*(?:--|[-\u2010-\u2015]|\bto\b)\s*", re.I)
+MONTHS = {m: i + 1 for i, m in enumerate(
+    "jan feb mar apr may jun jul aug sep oct nov dec".split())}
+# "25 Dec 26", "Dec 2026" or "2026", in any case, with the day and the month
+# each optional.
+WRITTEN = re.compile(r"^(?:(\d{1,2})\s+)?(?:([A-Za-z]{3,})\s+)?(\d{2,4})$")
+YEAR_IN = re.compile(r"\d{2,4}")
+
+
+def four_digit(year: str) -> str:
+    """A written year to four digits. "26" is this century, "98" the last.
+
+    Dates on the page are written by hand, and a two-digit year is how most
+    people write one; reading it as the year 26 AD would sort the entry to the
+    bottom of the page instead.
+    """
+    if len(year) == 4:
+        return year
+    n = int(year)
+    return str(2000 + n) if n <= 69 else str(1900 + n)
 
 
 def one_date(text: str, year: str = "") -> str:
-    """One written date to a sortable key: "22 Dec 2026", or "Dec 2026".
+    """One written date to a sortable key.
 
-    `year` supplies a missing year, so the end of "22 Dec - 3 Jan 2027" knows
-    which year it is in. A month with no day is read as its first, which only
-    matters against another date in the same month; the Order field settles
-    those.
+    `year` supplies a missing one, so the end of "22 Dec - 3 Jan 27" knows which
+    year it is in. A month with no day reads as its first and a year with no
+    month as its January, which only matters against another date in the same
+    month; the Order field settles those.
     """
-    t = (text or "").strip()
+    t = " ".join((text or "").split())
     if not t:
         return ""
-    if year and not re.search(r"\d{4}", t):
+    if year and not YEAR_IN.search(t):
         t = "%s %s" % (t, year)
-    for fmt in ("%d %b %Y", "%d %B %Y", "%b %Y", "%B %Y", "%Y"):
-        try:
-            return datetime.datetime.strptime(t, fmt).strftime("%Y%m%d")
-        except ValueError:
-            continue
-    return ""
+    m = WRITTEN.match(t)
+    if not m:
+        return ""
+    day, month, yr = m.group(1), m.group(2), m.group(3)
+    mo = MONTHS.get(month[:3].lower()) if month else 1
+    if mo is None:
+        return ""
+    return "%s%02d%02d" % (four_digit(yr), mo, int(day or 1))
 
 
 def date_key(text: str) -> str:
@@ -128,12 +149,12 @@ def date_key(text: str) -> str:
     Dec 2026 rather than as Sep. Anything unparseable returns "" and sorts
     after the dated entries rather than being guessed at.
     """
-    t = (text or "").strip()
+    t = " ".join((text or "").split())
     if not t:
         return ""
     parts = [p for p in DASHES.split(t) if p.strip()]
     if len(parts) >= 2:
-        years = re.findall(r"\d{4}", parts[-1]) or re.findall(r"\d{4}", parts[0])
+        years = YEAR_IN.findall(parts[-1]) or YEAR_IN.findall(parts[0])
         end = one_date(parts[-1], years[-1] if years else "")
         if end:
             return end
@@ -378,31 +399,38 @@ a.n:hover{color:currentColor; text-decoration:underline; text-underline-offset:2
   }
   var MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6,
                  jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+  var WRITTEN = /^(?:(\\d{1,2})\\s+)?(?:([A-Za-z]{3,})\\s+)?(\\d{2,4})$/;
+
+  // "26" is this century, "98" the last. A two-digit year is how most people
+  // write one, and reading it as the year 26 AD would sink the entry.
+  function fourDigit(y) {
+    if (y.length === 4) return y;
+    var n = parseInt(y, 10);
+    return String(n <= 69 ? 2000 + n : 1900 + n);
+  }
 
   function oneDate(text, year) {
-    var t = String(text == null ? "" : text).trim();
+    var t = String(text == null ? "" : text).replace(/\\s+/g, " ").trim();
     if (!t) return "";
-    if (year && !/\\d{4}/.test(t)) t = t + " " + year;
-    // "22 Dec 2026", "Dec 2026" or "2026". A month with no day reads as its
-    // first, a year with no month as its January.
-    var m = /^(?:(\\d{1,2})\\s+)?([A-Za-z]{3,})\\s+(\\d{4})$/.exec(t);
-    if (m) {
-      var mo = MONTHS[m[2].slice(0, 3).toLowerCase()];
-      if (!mo) return "";
-      return m[3] + ("0" + mo).slice(-2) + ("0" + (m[1] || 1)).slice(-2);
-    }
-    return /^\\d{4}$/.test(t) ? t + "0101" : "";
+    if (year && !/\\d{2,4}/.test(t)) t = t + " " + year;
+    var m = WRITTEN.exec(t);
+    if (!m) return "";
+    var mo = m[2] ? MONTHS[m[2].slice(0, 3).toLowerCase()] : 1;
+    if (!mo) return "";
+    var day = m[1] ? parseInt(m[1], 10) : 1;
+    return fourDigit(m[3]) + ("0" + mo).slice(-2) + ("0" + day).slice(-2);
   }
 
   function dateKey(text) {
-    var t = String(text == null ? "" : text).trim();
+    var t = String(text == null ? "" : text).replace(/\\s+/g, " ").trim();
     if (!t) return "";
     // A range sorts on where it ends: Sep to Dec 2026 ranks as Dec 2026.
     var parts = t.split(/\\s*(?:--|[-\\u2010-\\u2015]|\\bto\\b)\\s*/i)
                  .filter(function (p) { return p.trim(); });
     if (parts.length >= 2) {
-      var ys = parts[parts.length - 1].match(/\\d{4}/) || parts[0].match(/\\d{4}/);
-      var end = oneDate(parts[parts.length - 1], ys ? ys[0] : "");
+      var ys = parts[parts.length - 1].match(/\\d{2,4}/g) ||
+               parts[0].match(/\\d{2,4}/g);
+      var end = oneDate(parts[parts.length - 1], ys ? ys[ys.length - 1] : "");
       if (end) return end;
     }
     return oneDate(t, "");
