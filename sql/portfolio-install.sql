@@ -1,4 +1,7 @@
--- ONE paste, ONE edit. Run it in the Supabase SQL editor:
+-- The rules half of the installer. Do not paste this on its own: use
+-- sql/portfolio-install.sql, which is this plus your current entries.
+--
+-- Supabase SQL editor:
 --   https://supabase.com/dashboard/project/awtaswsjtzorwqknymtj/sql
 --
 -- This does NOT create a login. You already have one -- the same email and
@@ -76,30 +79,28 @@ create policy "admin uploads files" on storage.objects
   with check (bucket_id = 'portfolio-files' and public.is_site_admin());
 
 -- ---------------------------------------------------------------------------
--- The entries the page starts with: exactly what it shows today. They are put
--- in only if the table is empty, so running this again never duplicates them
--- and never overwrites anything you have since changed.
+-- The entries the page starts with: exactly what it shows today. They go in
+-- only when the table is empty, so running this again never duplicates them
+-- and never overwrites anything you have changed since.
 -- ---------------------------------------------------------------------------
 do $seed$
 begin
   if not exists (select 1 from public.site_links) then
-    -- Your current 14 entries, so the table starts where the page is today.
-    -- Run after portfolio-setup.sql and after adding yourself to site_admins.
-    -- Safe to run twice: it clears the table first.
-    insert into public.site_links (group_id, name, descr, icon, url, tag, shown_date, sort) values
+    insert into public.site_links
+      (group_id, name, descr, icon, url, tag, shown_date, sort) values
       ('linkedin', 'Masjid Security Grant Kit', '', 'shield', 'https://lnkd.in/p/eQbzKrZG', 'Kit', '', 0),
       ('programs', 'ICNA CSJ', 'Prisoner support, 44 states', 'users', 'https://icnacsj.org/muslim-prisoner-support-project/', '', '', 0),
       ('programs', 'Cars4Jannah', 'Vehicle donation, $500K+', 'car', 'https://cars4jannah.org/', '', '', 1),
-      ('apps', 'AAS Log', 'Training &amp; meals', 'chart', '/log/', 'Login', '', 0),
+      ('apps', 'AAS Log', 'Training & meals', 'chart', '/log/', 'Login', '', 0),
       ('apps', 'AAS Hifz', 'Quran memorisation', 'book', '/hifz/', 'Login', '', 1),
       ('youtube', 'Cooking', '@AccountabilityaaS_C', 'flame', 'https://www.youtube.com/@AccountabilityaaS_C', '', '', 0),
       ('youtube', 'Fitness', '@AccountabilityaaS_F', 'dumbbell', 'https://www.youtube.com/@AccountabilityaaS_F', '', '', 1),
       ('youtube', 'Knowledge', '@AccountabilityaaS_A', 'bulb', 'https://www.youtube.com/@AccountabilityaaS_A', '', '', 2),
       ('clients', 'Naz Syed Catering', 'Pakistani catering, DMV', 'chef', '/naz/', '', '', 0),
-      ('clients', 'Halal Home Taste', 'Halal catering &amp; events', 'pot', '/cateringforyou/', '', '', 1),
+      ('clients', 'Halal Home Taste', 'Halal catering & events', 'pot', '/cateringforyou/', '', '', 1),
       ('clients', 'Lawrence Worldwide', 'Construction', 'hammer', '/mikail/', '', '', 2),
-      ('clients', 'Kenilworth Car Wash', 'Wash &amp; detail', 'drop', '/babar/', '', '', 3),
-      ('clients', 'Straight Path Auto', 'Maintenance &amp; repair', 'wrench', '/barry/', '', '', 4),
+      ('clients', 'Kenilworth Car Wash', 'Wash & detail', 'drop', '/babar/', '', '', 3),
+      ('clients', 'Straight Path Auto', 'Maintenance & repair', 'wrench', '/barry/', '', '', 4),
       ('clients', 'Sadik Rent A Car', 'Car rental, Kishoreganj', 'key', '/sadik/', '', '', 5);
   end if;
 end
@@ -112,5 +113,5 @@ $seed$;
 -- It should say 14.
 --
 -- Do NOT test with "select public.is_site_admin()" here. This editor is not
--- signed in as anybody, so it has no email to compare and will answer false
--- even when everything is right. The real test is signing in at /admin/.
+-- signed in as anybody, so it has no email to compare and answers false even
+-- when everything is right. The real test is signing in at /admin/.

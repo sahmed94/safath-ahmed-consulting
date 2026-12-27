@@ -18,6 +18,7 @@ a scroll.
 """
 
 import argparse
+import html
 import json
 import re
 import subprocess
@@ -50,6 +51,17 @@ GLYPHS = {
  "dot":    '<circle cx="12" cy="12" r="7"/>',
 }
 MONTHS = ("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")
+
+
+def esc(t: str) -> str:
+    """Escape text for HTML.
+
+    The data file holds plain text. Escaping belongs here, where both the page
+    and the seeded rows are produced from the same source; a data file that is
+    pre-escaped quietly double-escapes anything read back through the browser,
+    which renders "&amp;" to the reader.
+    """
+    return html.escape("" if t is None else str(t), quote=True)
 
 
 def last_touched(path: str) -> str:
@@ -87,21 +99,22 @@ def entry_html(e: dict) -> str:
     date = e.get("date") or (last_touched(e["path"]) if "path" in e else "")
     rel = ' target="_blank" rel="noopener"' if external else ''
     arrow = '<span class="x">&#8599;</span>' if external else ''
-    head = ['<a class="n" href="%s"%s>%s%s</a>' % (href, rel, e["name"], arrow)]
+    head = ['<a class="n" href="%s"%s>%s%s</a>'
+            % (esc(href), rel, esc(e["name"]), arrow)]
     for t in (e.get("tag"), e.get("kind")):
         if t:
-            head.append('<span class="t">%s</span>' % t)
+            head.append('<span class="t">%s</span>' % esc(t))
     if date:
-        head.append('<span class="w">%s</span>' % date)
+        head.append('<span class="w">%s</span>' % esc(date))
     files = "".join('<a class="f" href="%s" target="_blank" rel="noopener">%s</a>'
-                    % (x["url"], x["label"]) for x in e.get("extras", []))
+                    % (esc(x["url"]), esc(x["label"])) for x in e.get("extras", []))
     desc = e.get("desc") or ""
     return ('      <div class="row">\n'
             '        <div class="r1">%s%s</div>\n'
             '%s%s'
             '      </div>\n'
             % (glyph(e.get("icon", "dot")), "".join(head),
-               '        <div class="r2">%s</div>\n' % desc if desc else "",
+               '        <div class="r2">%s</div>\n' % esc(desc) if desc else "",
                '        <div class="r3">%s</div>\n' % files if files else ""))
 
 
@@ -358,6 +371,58 @@ def write_preview_assets(out_dir: Path) -> Path:
     return path
 
 
+def sq(t: str) -> str:
+    """A single-quoted SQL literal."""
+    return "'" + ("" if t is None else str(t)).replace("'", "''") + "'"
+
+
+def write_install_sql(data: dict) -> Path:
+    """Write the one-paste installer: the table, the rules and today's entries.
+
+    Generated from the same data the page is, so the rows seeded can never
+    drift from the rows shown. Plain text goes in: the browser escapes it when
+    it draws it, and escaping it here too would show the reader "&amp;".
+    """
+    rows = []
+    for g in data["groups"]:
+        for i, e in enumerate(g["entries"]):
+            url = e.get("url") or ("/%s/" % e["path"].strip("/") if e.get("path") else "")
+            rows.append("      (%s, %s, %s, %s, %s, %s, %s, %d)" % (
+                sq(g["id"]), sq(e["name"]), sq(e.get("desc", "")), sq(e.get("icon", "dot")),
+                sq(url), sq(e.get("kind") or e.get("tag") or ""), sq(e.get("date", "")), i))
+    body = (ROOT / "sql" / "portfolio-rules.sql").read_text(encoding="utf-8")
+    out = body.rstrip() + """
+
+-- ---------------------------------------------------------------------------
+-- The entries the page starts with: exactly what it shows today. They go in
+-- only when the table is empty, so running this again never duplicates them
+-- and never overwrites anything you have changed since.
+-- ---------------------------------------------------------------------------
+do $seed$
+begin
+  if not exists (select 1 from public.site_links) then
+    insert into public.site_links
+      (group_id, name, descr, icon, url, tag, shown_date, sort) values
+%s;
+  end if;
+end
+$seed$;
+
+-- Did it work? Run this next:
+--
+--   select count(*) from public.site_links;
+--
+-- It should say %d.
+--
+-- Do NOT test with "select public.is_site_admin()" here. This editor is not
+-- signed in as anybody, so it has no email to compare and answers false even
+-- when everything is right. The real test is signing in at /admin/.
+""" % (",\n".join(rows), len(rows))
+    path = ROOT / "sql" / "portfolio-install.sql"
+    path.write_text(out, encoding="utf-8")
+    return path
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -367,13 +432,21 @@ def main() -> int:
                     help="exit 1 if the file on disk is not what this would write")
     args = ap.parse_args()
 
-    html = build(json.loads(Path(args.data).read_text(encoding="utf-8")))
+    data = json.loads(Path(args.data).read_text(encoding="utf-8"))
+    page = build(data)
     out = Path(args.out)
     if args.check:
         current = out.read_text(encoding="utf-8") if out.exists() else ""
-        if current != html:
+        if current != page:
             print("%s is stale -- run scripts/build-portfolio.py" % out.name, file=sys.stderr)
             return 1
+        install = ROOT / "sql" / "portfolio-install.sql"
+        if install.exists() and (ROOT / "sql" / "portfolio-rules.sql").exists():
+            before = install.read_text(encoding="utf-8")
+            if before != write_install_sql(data).read_text(encoding="utf-8"):
+                install.write_text(before, encoding="utf-8")
+                print("sql/portfolio-install.sql is stale", file=sys.stderr)
+                return 1
         admin = ROOT / "admin" / "preview-assets.js"
         if admin.exists():
             want = write_preview_assets(ROOT / "admin").read_text(encoding="utf-8")
@@ -381,11 +454,13 @@ def main() -> int:
                 print("admin/preview-assets.js is stale", file=sys.stderr)
                 return 1
         return 0
-    out.write_text(html, encoding="utf-8")
+    out.write_text(page, encoding="utf-8")
     admin = ROOT / "admin"
     if admin.is_dir():
         write_preview_assets(admin)
-    n = sum(len(g["entries"]) for g in json.loads(Path(args.data).read_text(encoding="utf-8"))["groups"])
+    if (ROOT / "sql" / "portfolio-rules.sql").exists():
+        write_install_sql(data)
+    n = sum(len(g["entries"]) for g in data["groups"])
     print("%s: %d entries" % (out.name, n))
     return 0
 

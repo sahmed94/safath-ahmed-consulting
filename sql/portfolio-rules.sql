@@ -1,4 +1,7 @@
--- ONE paste, ONE edit. Run it in the Supabase SQL editor:
+-- The rules half of the installer. Do not paste this on its own: use
+-- sql/portfolio-install.sql, which is this plus your current entries.
+--
+-- Supabase SQL editor:
 --   https://supabase.com/dashboard/project/awtaswsjtzorwqknymtj/sql
 --
 -- This does NOT create a login. You already have one -- the same email and
@@ -74,13 +77,3 @@ create policy "admin uploads files" on storage.objects
   for all to authenticated
   using (bucket_id = 'portfolio-files' and public.is_site_admin())
   with check (bucket_id = 'portfolio-files' and public.is_site_admin());
-
--- Did it work? Run this next:
---
---   select count(*) from public.site_links;
---
--- It should say 14.
---
--- Do NOT test with "select public.is_site_admin()" here. This editor is not
--- signed in as anybody, so it has no email to compare and will answer false
--- even when everything is right. The real test is signing in at /admin/.

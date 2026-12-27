@@ -6,7 +6,7 @@
       "id": "linkedin",
       "name": "LinkedIn",
       "colour": "gold",
-      "note": "kits, how-tos and write-ups &middot; free to download",
+      "note": "kits, how-tos and write-ups · free to download",
       "entries": [
         {
           "name": "Masjid Security Grant Kit",
@@ -39,11 +39,11 @@
       "id": "apps",
       "name": "Custom apps",
       "colour": "teal",
-      "note": "built free &middot; free to use",
+      "note": "built free · free to use",
       "entries": [
         {
           "name": "AAS Log",
-          "desc": "Training &amp; meals",
+          "desc": "Training & meals",
           "icon": "chart",
           "path": "log",
           "tag": "Login"
@@ -61,7 +61,7 @@
       "id": "youtube",
       "name": "YouTube",
       "colour": "green",
-      "note": "AccountabilityaaS &middot; free",
+      "note": "AccountabilityaaS · free",
       "entries": [
         {
           "name": "Cooking",
@@ -96,7 +96,7 @@
         },
         {
           "name": "Halal Home Taste",
-          "desc": "Halal catering &amp; events",
+          "desc": "Halal catering & events",
           "icon": "pot",
           "path": "cateringforyou"
         },
@@ -108,13 +108,13 @@
         },
         {
           "name": "Kenilworth Car Wash",
-          "desc": "Wash &amp; detail",
+          "desc": "Wash & detail",
           "icon": "drop",
           "path": "babar"
         },
         {
           "name": "Straight Path Auto",
-          "desc": "Maintenance &amp; repair",
+          "desc": "Maintenance & repair",
           "icon": "wrench",
           "path": "barry"
         },
