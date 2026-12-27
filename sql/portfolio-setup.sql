@@ -78,8 +78,18 @@ create policy "admins may upload files" on storage.objects
   with check (bucket_id = 'portfolio-files'
          and exists (select 1 from public.site_admins a where a.user_id = auth.uid()));
 
--- STEP 2, after the above succeeds. Authentication -> Users, copy your own
--- user UID, and run this with it in place of the zeros:
+-- STEP 2, after the above succeeds.
+--
+-- This is NOT a new login. The editor signs in with the account you already use
+-- for /log -- same project, same password. What this line does is mark that
+-- account as the one allowed to CHANGE the front page, so that everyone else
+-- who can sign in to /log can only read it.
+--
+-- Put your own email between the quotes and run it:
+--
 --   insert into public.site_admins (user_id)
---   values ('00000000-0000-0000-0000-000000000000')
+--   select id from auth.users where email = 'you@example.com'
 --   on conflict do nothing;
+--
+-- It should report INSERT 0 1. If it reports INSERT 0 0 the email did not match
+-- any account -- check the spelling against Authentication -> Users.
