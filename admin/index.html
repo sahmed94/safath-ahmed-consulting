@@ -157,6 +157,11 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
   var URL_ = "https://awtaswsjtzorwqknymtj.supabase.co";
   var KEY  = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF3dGFzd3NqdHpvcndxa255bXRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyNzM4NTksImV4cCI6MjEwNTg0OTg1OX0.8JsMq44f6rn6wOhq5tQkipgFRzzXF7vpJ3onEoSfIng";
   var BUCKET = "portfolio-files";
+  function canonGroup(id) {
+    var moved = window.AAS_MOVED || {};
+    return moved[id] || id;
+  }
+
   var GROUPS = [
     { id: "nonprofit", name: "Nonprofit" },
     { id: "apps", name: "Custom apps" },  { id: "youtube", name: "YouTube" },
@@ -306,7 +311,8 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
   function openForm(r) {
     editing = r || null;
     $("formTitle").textContent = r ? "Edit this link" : "Add a link";
-    $("f-group").value = (r && r.group_id) || "nonprofit";
+    $("f-group").value = canonGroup((r && r.group_id) || "nonprofit");
+    if (!$("f-group").value) $("f-group").value = GROUPS[0].id;   // never leave it blank
     $("f-name").value  = (r && r.name) || "";
     $("f-icon").value  = (r && r.icon) || "dot";
     $("f-url").value   = (r && r.url) || "";
@@ -374,7 +380,7 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
         return "<tr>" +
           '<td class="nm">' + esc(r.name) + (r.hidden ? ' <span class="chip">hidden</span>' : "") +
             '<div class="sm">' + esc(r.url) + "</div></td>" +
-          "<td>" + esc(names[r.group_id] || r.group_id) + "</td>" +
+          "<td>" + esc(names[canonGroup(r.group_id)] || canonGroup(r.group_id)) + "</td>" +
           "<td>" + files + "</td>" +
           '<td class="sm">' + r.sort + "</td>" +
           '<td><div class="rowbtns"><button class="ghost" data-id="' + r.id + '">Edit</button></div></td>' +

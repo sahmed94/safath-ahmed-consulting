@@ -216,6 +216,7 @@ a.n:hover{color:currentColor; text-decoration:underline; text-underline-offset:2
   var URL = "https://awtaswsjtzorwqknymtj.supabase.co";
   var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF3dGFzd3NqdHpvcndxa255bXRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyNzM4NTksImV4cCI6MjEwNTg0OTg1OX0.8JsMq44f6rn6wOhq5tQkipgFRzzXF7vpJ3onEoSfIng";
   var GROUPS = [{"id":"nonprofit","name":"Nonprofit","colour":"gold","note":"work with masjids and nonprofits, and the kits &middot; free to download"},{"id":"apps","name":"Custom apps","colour":"teal","note":"built free \u00b7 free to use"},{"id":"youtube","name":"YouTube","colour":"green","note":"AccountabilityaaS \u00b7 free"},{"id":"clients","name":"Client sites","colour":"blue","note":""}];
+  var MOVED = {"linkedin":"nonprofit","programs":"nonprofit"};
   var GLYPHS = {"shield":"<path d=\"M12 3l7 3v6c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>","users":"<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20a6 6 0 0 1 12 0\"/><path d=\"M16 6.2a3 3 0 0 1 0 5.6M17 14.5a5.5 5.5 0 0 1 4 5.5\"/>","car":"<path d=\"M5 16v-3l2-5h10l2 5v3\"/><rect x=\"4\" y=\"15\" width=\"16\" height=\"4\" rx=\"1\"/><path d=\"M8 19v2M16 19v2\"/>","chart":"<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M8 16v-4M12 16V8M16 16v-6\"/>","book":"<path d=\"M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z\"/><path d=\"M8 20a3 3 0 0 1 3-3h6\"/>","flame":"<path d=\"M12 3s1 3-1 5-3 3-3 6a4 4 0 0 0 8 0c0-2-1-3-1-3s3 1 3 4a6 6 0 0 1-12 0c0-5 6-7 6-12z\"/>","dumbbell":"<path d=\"M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10\"/>","bulb":"<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 1 3.5 10.9c-.3.3-.5.7-.5 1.1v1H9v-1c0-.4-.2-.8-.5-1.1A6 6 0 0 1 12 3z\"/>","chef":"<path d=\"M7 20h10v-7H7z\"/><path d=\"M7 13a4 4 0 0 1-.5-7.9A3.5 3.5 0 0 1 12 3a3.5 3.5 0 0 1 5.5 2.1A4 4 0 0 1 17 13\"/>","pot":"<rect x=\"5\" y=\"9\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M3 11h2M19 11h2M12 6V4\"/>","hammer":"<path d=\"M14 4l6 6-3 3-6-6z\"/><path d=\"M11 7L4 14v4h4l7-7\"/>","drop":"<path d=\"M12 3s6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 6-10 6-10z\"/>","wrench":"<path d=\"M20 5.5a4.5 4.5 0 0 1-6 5.6L7 18a2 2 0 0 1-3-3l6.9-7a4.5 4.5 0 0 1 5.6-6l-2.9 2.9.9 3 3 .9z\"/>","key":"<circle cx=\"8\" cy=\"12\" r=\"4\"/><path d=\"M12 12h9M18 12v3M15 12v2\"/>","clipboard":"<rect x=\"6\" y=\"4\" width=\"12\" height=\"17\" rx=\"2\"/><path d=\"M9 3h6v4H9z\"/><path d=\"M9 12h6M9 16h4\"/>","doc":"<path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M14 3v4h4\"/><path d=\"M10 12h7M10 16h5\"/>","gift":"<rect x=\"4\" y=\"9\" width=\"16\" height=\"12\" rx=\"1\"/><path d=\"M4 13h16M12 9v12\"/>","link":"<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M8 11v6M8 8v.01M12 17v-4a2 2 0 0 1 4 0v4\"/>","dot":"<circle cx=\"12\" cy=\"12\" r=\"7\"/>"};
   if (!window.supabase) return;
   var db;
@@ -253,9 +254,6 @@ a.n:hover{color:currentColor; text-decoration:underline; text-underline-offset:2
     .then(function (res) {
       if (res.error || !res.data) return;   // keep the built-in list only when the table cannot be read
       var by = {};
-      // Sections that have been renamed: rows saved under the old id still
-      // belong to the section, so nothing has to be migrated by hand.
-      var MOVED = { linkedin: "nonprofit", programs: "nonprofit" };
       res.data.forEach(function (r) {
         var id = MOVED[r.group_id] || r.group_id;
         (by[id] = by[id] || []).push(r);
