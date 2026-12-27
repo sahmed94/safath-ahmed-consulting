@@ -330,7 +330,13 @@ a.n:hover{color:currentColor; text-decoration:underline; text-underline-offset:2
     .then(function (res) {
       if (res.error || !res.data) return;   // keep the built-in list only when the table cannot be read
       var by = {};
-      res.data.forEach(function (r) { (by[r.group_id] = by[r.group_id] || []).push(r); });
+      // Sections that have been renamed: rows saved under the old id still
+      // belong to the section, so nothing has to be migrated by hand.
+      var MOVED = { linkedin: "nonprofit" };
+      res.data.forEach(function (r) {
+        var id = MOVED[r.group_id] || r.group_id;
+        (by[id] = by[id] || []).push(r);
+      });
       var board = document.querySelector(".board");
       if (!board) return;
       var html = "";

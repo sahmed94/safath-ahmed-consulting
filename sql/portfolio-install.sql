@@ -88,7 +88,7 @@ begin
   if not exists (select 1 from public.site_links) then
     insert into public.site_links
       (group_id, name, descr, icon, url, tag, shown_date, sort) values
-      ('linkedin', 'Masjid Security Grant Kit', '', 'shield', 'https://lnkd.in/p/eQbzKrZG', 'Kit', '', 0),
+      ('nonprofit', 'Masjid Security Grant Kit', '', 'shield', 'https://lnkd.in/p/eQbzKrZG', 'Kit', '', 0),
       ('programs', 'ICNA CSJ', 'Prisoner support, 44 states', 'users', 'https://icnacsj.org/muslim-prisoner-support-project/', '', '', 0),
       ('programs', 'Cars4Jannah', 'Vehicle donation, $500K+', 'car', 'https://cars4jannah.org/', '', '', 1),
       ('apps', 'AAS Log', 'Training & meals', 'chart', '/log/', 'Login', '', 0),
