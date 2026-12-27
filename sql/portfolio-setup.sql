@@ -75,6 +75,12 @@ create policy "admin uploads files" on storage.objects
   using (bucket_id = 'portfolio-files' and public.is_site_admin())
   with check (bucket_id = 'portfolio-files' and public.is_site_admin());
 
--- Check it took: this should return true. If it returns false, the email in
--- the function above does not match the account you are signed in as.
---   select public.is_site_admin();
+-- Did it work? Run this next:
+--
+--   select count(*) from public.site_links;
+--
+-- It should say 14.
+--
+-- Do NOT test with "select public.is_site_admin()" here. This editor is not
+-- signed in as anybody, so it has no email to compare and will answer false
+-- even when everything is right. The real test is signing in at /admin/.
