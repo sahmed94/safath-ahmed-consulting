@@ -6,21 +6,14 @@
       "id": "nonprofit",
       "name": "Nonprofit",
       "colour": "gold",
-      "note": "kits, how-tos and write-ups for masjids and nonprofits &middot; free to download",
+      "note": "work with masjids and nonprofits, and the kits &middot; free to download",
       "entries": [
         {
           "name": "Masjid Security Grant Kit",
           "kind": "Kit",
           "icon": "shield",
           "url": "https://lnkd.in/p/eQbzKrZG"
-        }
-      ]
-    },
-    {
-      "id": "programs",
-      "name": "Programs",
-      "colour": "navy",
-      "entries": [
+        },
         {
           "name": "ICNA CSJ",
           "desc": "Prisoner support, 44 states",

@@ -89,8 +89,8 @@ begin
     insert into public.site_links
       (group_id, name, descr, icon, url, tag, shown_date, sort) values
       ('nonprofit', 'Masjid Security Grant Kit', '', 'shield', 'https://lnkd.in/p/eQbzKrZG', 'Kit', '', 0),
-      ('programs', 'ICNA CSJ', 'Prisoner support, 44 states', 'users', 'https://icnacsj.org/muslim-prisoner-support-project/', '', '', 0),
-      ('programs', 'Cars4Jannah', 'Vehicle donation, $500K+', 'car', 'https://cars4jannah.org/', '', '', 1),
+      ('nonprofit', 'ICNA CSJ', 'Prisoner support, 44 states', 'users', 'https://icnacsj.org/muslim-prisoner-support-project/', '', '', 1),
+      ('nonprofit', 'Cars4Jannah', 'Vehicle donation, $500K+', 'car', 'https://cars4jannah.org/', '', '', 2),
       ('apps', 'AAS Log', 'Training & meals', 'chart', '/log/', 'Login', '', 0),
       ('apps', 'AAS Hifz', 'Quran memorisation', 'book', '/hifz/', 'Login', '', 1),
       ('youtube', 'Cooking', '@AccountabilityaaS_C', 'flame', 'https://www.youtube.com/@AccountabilityaaS_C', '', '', 0),

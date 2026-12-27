@@ -332,7 +332,7 @@ a.n:hover{color:currentColor; text-decoration:underline; text-underline-offset:2
       var by = {};
       // Sections that have been renamed: rows saved under the old id still
       // belong to the section, so nothing has to be migrated by hand.
-      var MOVED = { linkedin: "nonprofit" };
+      var MOVED = { linkedin: "nonprofit", programs: "nonprofit" };
       res.data.forEach(function (r) {
         var id = MOVED[r.group_id] || r.group_id;
         (by[id] = by[id] || []).push(r);
