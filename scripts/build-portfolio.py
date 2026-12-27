@@ -426,7 +426,7 @@ $seed$;
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default=str(ROOT / "portfolio-preview.html"))
+    ap.add_argument("--out", default=str(ROOT / "index.html"))
     ap.add_argument("--data", default=str(DATA))
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if the file on disk is not what this would write")
