@@ -19,7 +19,6 @@ a scroll.
 
 import argparse
 import json
-import math
 import re
 import subprocess
 import sys
@@ -78,48 +77,32 @@ def glyph(name: str) -> str:
 
 
 def entry_html(e: dict) -> str:
-    """One line: glyph and name link out, attachments sit beside them, date last."""
+    """Three lines: name and date, then the description, then the files.
+
+    Giving each part its own line means nothing has to be shortened to fit,
+    which is what spoiled the single-line version.
+    """
     external = "url" in e
     href = e["url"] if external else "/%s/" % e["path"].strip("/")
     date = e.get("date") or (last_touched(e["path"]) if "path" in e else "")
     rel = ' target="_blank" rel="noopener"' if external else ''
     arrow = '<span class="x">&#8599;</span>' if external else ''
-    bits = ['<a class="m" href="%s"%s>%s<span class="n">%s</span>%s</a>'
-            % (href, rel, glyph(e.get("icon", "dot")), e["name"], arrow)]
-    bits.append('<span class="d">%s</span>' % (e.get("desc") or ""))
-    for x in e.get("extras", []):
-        bits.append('<a class="f" href="%s" target="_blank" rel="noopener">%s</a>'
-                    % (x["url"], x["label"]))
+    head = ['<a class="n" href="%s"%s>%s%s</a>' % (href, rel, e["name"], arrow)]
     for t in (e.get("tag"), e.get("kind")):
         if t:
-            bits.append('<span class="t">%s</span>' % t)
-    bits.append('<span class="w">%s</span>' % date)
-    return '      <div class="row">%s</div>\n' % "".join(bits)
-
-
-def span_for(entries: list) -> int:
-    """How many of the page's three tracks a group needs.
-
-    Width first: a row carrying a LinkedIn link, a deck and a zip will not fit a
-    third of the page, so a group holding attachments gets more room whatever
-    its length. Then count, so a long list spreads out instead of running down
-    one side of the page.
-    """
-    n = len(entries)
-    widest = max((len(e.get("extras", [])) for e in entries), default=0)
-    by_count = max(1, min(3, math.ceil(n / 4)))
-    if widest >= 2:
-        return 3 if n > 2 else 2
-    if widest == 1:
-        return max(by_count, 2) if n > 2 else by_count
-    return by_count
-
-
-def cols_for(entries: list, span: int) -> int:
-    """Columns inside the group. A row with attachments needs width; cap at two."""
-    if max((len(e.get("extras", [])) for e in entries), default=0) >= 1:
-        return min(span, 2)
-    return span
+            head.append('<span class="t">%s</span>' % t)
+    if date:
+        head.append('<span class="w">%s</span>' % date)
+    files = "".join('<a class="f" href="%s" target="_blank" rel="noopener">%s</a>'
+                    % (x["url"], x["label"]) for x in e.get("extras", []))
+    desc = e.get("desc") or ""
+    return ('      <div class="row">\n'
+            '        <div class="r1">%s%s</div>\n'
+            '%s%s'
+            '      </div>\n'
+            % (glyph(e.get("icon", "dot")), "".join(head),
+               '        <div class="r2">%s</div>\n' % desc if desc else "",
+               '        <div class="r3">%s</div>\n' % files if files else ""))
 
 
 def build(data: dict) -> str:
@@ -135,15 +118,13 @@ def build(data: dict) -> str:
                 print("note: %s and %s share the %s glyph"
                       % (seen[icon], e["name"], icon), file=sys.stderr)
             seen[icon] = e["name"]
-        span = span_for(entries)
         note = ('<span class="note">%s</span>' % g["note"]) if g.get("note") else ""
         blocks.append(
-            '  <section class="grp c-%s" style="--span:%d;--cols:%d">\n'
+            '  <section class="grp c-%s">\n'
             '    <h2>%s%s</h2>\n'
             '    <div class="list">\n%s    </div>\n'
             '  </section>\n'
-            % (g["colour"], span, cols_for(entries, span), g["name"], note,
-               "".join(entry_html(e) for e in entries)))
+            % (g["colour"], g["name"], note, "".join(entry_html(e) for e in entries)))
     # The loader needs the same group definitions and glyphs the build used,
     # so a row added in the admin screen renders identically to a built-in one.
     groups = [{"id": g["id"], "name": g["name"], "colour": g["colour"],
@@ -186,9 +167,10 @@ body{margin:0; background:#fff; color:var(--ink); font-family:var(--sans); font-
 .freeline{margin:16px 0 20px; font-size:17px; color:var(--muted); letter-spacing:-0.005em;}
 .freeline b{color:var(--gold); font-weight:700;}
 
-/* The page is three tracks wide; each group claims as many as its count needs. */
-.board{display:grid; grid-template-columns:repeat(3,1fr); gap:24px 30px; align-items:start;}
-.grp{grid-column:span var(--span); border-top:3px solid currentColor; padding-top:5px;}
+/* Every group is the page wide and its rows run in two columns, whether it
+   holds two entries or fifty, so adding one never reshapes the page. */
+.board{display:flex; flex-direction:column; gap:24px;}
+.grp{border-top:3px solid currentColor; padding-top:5px;}
 .c-navy{color:var(--navy);} .c-teal{color:var(--teal);} .c-blue{color:var(--blue);}
 .c-green{color:var(--green);} .c-gold{color:var(--gold);}
 h2{margin:0; display:flex; align-items:baseline; gap:10px; font-size:12.5px; font-weight:700;
@@ -196,39 +178,40 @@ h2{margin:0; display:flex; align-items:baseline; gap:10px; font-size:12.5px; fon
 h2 .note{font-family:var(--mono); font-size:10px; font-weight:400; letter-spacing:.05em;
          color:var(--faint); text-transform:none; margin-left:auto; white-space:nowrap;}
 
-/* One line per entry, in as many columns as the group is tracks wide. */
-.list{display:grid; grid-template-columns:repeat(var(--cols,1),1fr); gap:0 30px;}
-.row{display:flex; align-items:baseline; gap:8px; min-width:0; overflow:hidden;
-      padding:6px 0; border-bottom:1px solid var(--line);}
-.row .m{display:flex; align-items:baseline; gap:8px; flex:0 0 auto; color:var(--ink);
-        text-decoration:none; transition:transform .14s;}
-.row:hover .m{transform:translateX(3px);}
-.row .m:hover .n{color:currentColor;}
-.f{flex:0 0 auto; font-family:var(--mono); font-size:9px; letter-spacing:.07em; text-transform:uppercase;
-   color:currentColor; text-decoration:none; border:1px solid currentColor; padding:1px 5px; opacity:.75;}
+/* Three lines per entry: name and date, the description, then the files.
+   Nothing is shortened, because nothing has to share a line. */
+.list{display:grid; grid-template-columns:repeat(2,1fr); gap:0 36px;}
+.row{position:relative; padding:7px 6px 8px; margin:0 -6px;
+     border-bottom:1px solid var(--line); border-radius:2px;}
+.row:hover{background:rgba(22,32,58,.025);}
+a.n::after{content:""; position:absolute; inset:0; z-index:0;}
+.r1{display:flex; align-items:baseline; gap:8px;}
+.g{flex:0 0 auto; width:14px; height:14px; color:currentColor; opacity:.9;
+   align-self:center;}
+.n{font-weight:600; font-size:14px; letter-spacing:-0.005em; color:var(--ink);
+   text-decoration:none; transition:color .14s;}
+a.n:hover{color:currentColor; text-decoration:underline; text-underline-offset:2px;}
+.t{flex:0 0 auto; font-family:var(--mono); font-size:8.5px; letter-spacing:.08em;
+   text-transform:uppercase; color:var(--muted); border:1px solid var(--line);
+   padding:1px 4px;}
+.w{margin-left:auto; flex:0 0 auto; font-family:var(--mono); font-size:10px;
+   color:var(--faint); white-space:nowrap;}
+.r2{margin:1px 0 0 22px; font-size:12.5px; line-height:1.35; color:var(--muted);}
+.r3{position:relative; z-index:1; margin:4px 0 0 22px; display:flex;
+    flex-wrap:wrap; gap:4px 5px;}
+.f{font-family:var(--mono); font-size:9px; letter-spacing:.07em; text-transform:uppercase;
+   color:currentColor; text-decoration:none; border:1px solid currentColor;
+   padding:1px 5px; opacity:.8;}
 .f:hover{background:currentColor; color:#fff; opacity:1;}
-.g{flex:0 0 auto; width:14px; height:14px; color:currentColor; align-self:center;}
-.row .m{min-width:0;}
-.n{flex:0 1 auto; min-width:0; font-weight:600; font-size:14.5px; letter-spacing:-0.005em;
-   color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:color .14s;}
-.d{flex:1 1 auto; min-width:0; font-size:12.5px; color:var(--muted);
-   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.t{flex:0 0 auto; font-family:var(--mono); font-size:8.5px; letter-spacing:.08em; text-transform:uppercase;
-   color:var(--muted); border:1px solid var(--line); padding:1px 4px;}
-.w{flex:0 0 auto; font-family:var(--mono); font-size:10px; color:var(--faint); white-space:nowrap;}
+.f{position:relative; z-index:1;}
 .x{flex:0 0 auto; font-family:var(--mono); font-size:10px; color:var(--faint);}
 
-@media (max-width:1000px){
-  .board{grid-template-columns:repeat(2,1fr);}
-  .grp{grid-column:span min(var(--span),2);}
-  .list{grid-template-columns:repeat(min(var(--cols,1),2),1fr);}
+@media (max-width:860px){
+  .list{grid-template-columns:1fr;}
 }
 @media (max-width:620px){
   .wrap{padding:0 18px;}
   .top .me{margin-left:0; width:100%%;}
-  .board{grid-template-columns:1fr;}
-  .grp{grid-column:span 1;}
-  .list{grid-template-columns:1fr;}
   h2{flex-wrap:wrap; gap:2px 10px;}
   h2 .note{margin-left:0; white-space:normal;}
   .row{flex-wrap:wrap; row-gap:4px;}
@@ -314,38 +297,25 @@ h2 .note{font-family:var(--mono); font-size:10px; font-weight:400; letter-spacin
       'stroke-linejoin="round">' + body + "</g></svg>";
   }
   function rowHtml(r) {
-    var out = (r.url || "").indexOf("http") === 0;
-    var rel = out ? ' target="_blank" rel="noopener"' : "";
-    var h = '<a class="m" href="' + esc(r.url || "#") + '"' + rel + ">" + glyph(r.icon) +
-            '<span class="n">' + esc(r.name) + "</span>" +
-            (out ? '<span class="x">&#8599;</span>' : "") + "</a>";
-    h += '<span class="d">' + esc(r.descr) + "</span>";
-    var extras = Array.isArray(r.extras) ? r.extras : [];
-    for (var i = 0; i < extras.length; i++) {
-      if (!extras[i] || !extras[i].url) continue;
-      h += '<a class="f" href="' + esc(extras[i].url) + '" target="_blank" rel="noopener">' +
-           esc(extras[i].label || "File") + "</a>";
-    }
-    if (r.tag) h += '<span class="t">' + esc(r.tag) + "</span>";
-    h += '<span class="w">' + esc(r.shown_date || "") + "</span>";
-    return '<div class="row">' + h + "</div>";
+    var url = r.url || "";
+    var away = url.indexOf("http") === 0;
+    var head = '<a class="n" href="' + esc(url) + '"' +
+      (away ? ' target="_blank" rel="noopener"' : "") + ">" + esc(r.name) +
+      (away ? '<span class="x">&#8599;</span>' : "") + "</a>" +
+      (r.tag ? '<span class="t">' + esc(r.tag) + "</span>" : "") +
+      (r.shown_date ? '<span class="w">' + esc(r.shown_date) + "</span>" : "");
+    var files = (r.extras || []).map(function (x) {
+      return '<a class="f" href="' + esc(x.url) + '" target="_blank" rel="noopener">' +
+             esc(x.label) + "</a>";
+    }).join("");
+    return '<div class="row"><div class="r1">' + glyph(r.icon) + head + "</div>" +
+           (r.descr ? '<div class="r2">' + esc(r.descr) + "</div>" : "") +
+           (files ? '<div class="r3">' + files + "</div>" : "") + "</div>";
   }
-  function widest(rows) {
-    return rows.reduce(function (m, r) {
-      return Math.max(m, (Array.isArray(r.extras) ? r.extras : []).length); }, 0);
-  }
-  function span(rows) {
-    var n = rows.length, w = widest(rows);
-    var byCount = Math.max(1, Math.min(3, Math.ceil(n / 4)));
-    if (w >= 2) return n > 2 ? 3 : 2;
-    if (w === 1) return n > 2 ? Math.max(byCount, 2) : byCount;
-    return byCount;
-  }
-  function cols(rows, sp) { return widest(rows) >= 1 ? Math.min(sp, 2) : sp; }
 
   db.from("site_links").select("*").order("sort").order("created_at")
     .then(function (res) {
-      if (res.error || !res.data || !res.data.length) return;
+      if (res.error || !res.data) return;   // keep the built-in list only when the table cannot be read
       var by = {};
       res.data.forEach(function (r) { (by[r.group_id] = by[r.group_id] || []).push(r); });
       var board = document.querySelector(".board");
@@ -354,13 +324,11 @@ h2 .note{font-family:var(--mono); font-size:10px; font-weight:400; letter-spacin
       GROUPS.forEach(function (g) {
         var rows = by[g.id];
         if (!rows || !rows.length) return;
-        var sp = span(rows);
-        html += '<section class="grp c-' + g.colour + '" style="--span:' + sp +
-                ';--cols:' + cols(rows, sp) + '">' +
+        html += '<section class="grp c-' + g.colour + '">' +
                 "<h2>" + esc(g.name) + (g.note ? '<span class="note">' + g.note + "</span>" : "") +
                 '</h2><div class="list">' + rows.map(rowHtml).join("") + "</div></section>";
       });
-      if (html) board.innerHTML = html;
+      board.innerHTML = html;
     })
     .catch(function () { /* page already shows the built-in list */ });
 })();
@@ -368,6 +336,26 @@ h2 .note{font-family:var(--mono); font-size:10px; font-weight:400; letter-spacin
 </body>
 </html>
 """
+
+
+def write_preview_assets(out_dir: Path) -> Path:
+    """Emit the glyphs and row styles the admin preview reuses.
+
+    Generated from the same constants the page is built from, so a row in the
+    editor cannot look different from the row that ships.
+    """
+    css = re.search(r"/\* Three lines per entry.*?\n(\.list\{.*?)\n\n", TEMPLATE, re.S)
+    if not css:
+        raise SystemExit("could not find the row styles in TEMPLATE")
+    body = css.group(1).replace("%%", "%")
+    path = out_dir / "preview-assets.js"
+    path.write_text(
+        "/* Generated by scripts/build-portfolio.py. Do not edit by hand. */\n"
+        "window.AAS_GLYPHS = %s;\n"
+        "window.AAS_ROW_CSS = %s;\n" % (json.dumps(GLYPHS, separators=(",", ":")),
+                                         json.dumps(body)),
+        encoding="utf-8")
+    return path
 
 
 def main() -> int:
@@ -386,8 +374,17 @@ def main() -> int:
         if current != html:
             print("%s is stale -- run scripts/build-portfolio.py" % out.name, file=sys.stderr)
             return 1
+        admin = ROOT / "admin" / "preview-assets.js"
+        if admin.exists():
+            want = write_preview_assets(ROOT / "admin").read_text(encoding="utf-8")
+            if admin.read_text(encoding="utf-8") != want:
+                print("admin/preview-assets.js is stale", file=sys.stderr)
+                return 1
         return 0
     out.write_text(html, encoding="utf-8")
+    admin = ROOT / "admin"
+    if admin.is_dir():
+        write_preview_assets(admin)
     n = sum(len(g["entries"]) for g in json.loads(Path(args.data).read_text(encoding="utf-8"))["groups"])
     print("%s: %d entries" % (out.name, n))
     return 0

@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Edit the front page &mdash; Safath Ahmed Consulting</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="preview-assets.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 :root{--navy:#1C3663;--teal:#1C6B68;--blue:#1457BF;--green:#2A7230;--gold:#A97E07;
@@ -57,6 +58,14 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
 #app{display:none;}
 .drop{border:1px dashed var(--line);border-radius:3px;padding:10px;text-align:center;font-size:13px;color:var(--muted);cursor:pointer;}
 .drop:hover{border-color:var(--gold);color:var(--gold);}
+/* Preview. The row styles come from preview-assets.js, which the page builder
+   writes, so this shows the real thing rather than an impression of it. */
+.pv{margin:18px 0 4px;padding:14px 16px 6px;background:#FAFBFC;border:1px solid var(--line);border-radius:3px;}
+.pv .cap{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.pv .holder{--ink:#16203A;--muted:#5E6679;--faint:#949BAA;--line:rgba(22,32,58,.11);}
+.pv .c-gold{color:#A97E07;} .pv .c-navy{color:#1C3663;} .pv .c-teal{color:#1C6B68;}
+.pv .c-blue{color:#1457BF;} .pv .c-green{color:#2A7230;}
+.pv .note2{font-size:12px;color:var(--faint);margin:8px 0 0;}
 </style>
 </head>
 <body>
@@ -76,7 +85,7 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
 <!-- Editor -------------------------------------------------------------- -->
 <div id="app" class="wrap">
   <h1>Edit the front page</h1>
-  <p class="lede">Every row here is one line on accountabilityaas.com. Changes are live as soon as you save.</p>
+  <p class="lede">Every row here is one line on accountabilityaas.com. Press <b>+ Add a link</b>, fill in the name and the link, attach the PowerPoint and the zip, and watch the preview build the line as you type. Saving publishes it straight away — and you can edit, hide or delete any row afterwards, so nothing here is one-way.</p>
   <div class="bar">
     <button id="newBtn">+ &nbsp;Add a link</button>
     <a href="/" style="text-decoration:none"><button class="ghost" type="button">View the page</button></a>
@@ -88,8 +97,10 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
   <!-- the form, hidden until Add or Edit -->
   <div class="card" id="form" style="display:none">
     <h2 id="formTitle">Add a link</h2>
+    <p class="hint" style="margin:-8px 0 14px">Only the <b>name</b> is required. Everything else is optional
+    and can be added later.</p>
     <div class="grid g3">
-      <div><label for="f-group">Section</label><select id="f-group"></select></div>
+      <div><label for="f-group">Section &mdash; which block it joins</label><select id="f-group"></select></div>
       <div><label for="f-name">Name <span style="text-transform:none;letter-spacing:0">&mdash; the words people click</span></label><input id="f-name" placeholder="Free custom app: shift planner"></div>
       <div><label for="f-icon">Icon</label><select id="f-icon"></select></div>
     </div>
@@ -98,15 +109,22 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
       <div><label for="f-descr">Short line after the name</label><input id="f-descr" placeholder="Rota, swaps and no-shows"></div>
     </div>
     <div class="grid g4" style="margin-top:12px">
-      <div><label for="f-tag">Marker</label><input id="f-tag" placeholder="Kit, Login, Free"></div>
-      <div><label for="f-date">Date shown</label><input id="f-date" placeholder="22 Dec 2026"></div>
-      <div><label for="f-sort">Order</label><input id="f-sort" type="number" value="0"></div>
+      <div><label for="f-tag">Marker &mdash; optional</label><input id="f-tag" placeholder="Kit, Login, Free"></div>
+      <div><label for="f-date">Date shown &mdash; blank is fine</label><input id="f-date" placeholder="22 Dec 2026"></div>
+      <div><label for="f-sort">Order &mdash; low numbers first</label><input id="f-sort" type="number" value="0"></div>
       <div><label for="f-hidden">Visible?</label>
         <select id="f-hidden"><option value="false">Shown on the page</option><option value="true">Hidden for now</option></select></div>
     </div>
 
+    <!-- what the visitor will see -->
+    <div class="pv">
+      <div class="cap">What people will see on the page</div>
+      <div class="holder" id="pvHolder"></div>
+      <p class="note2" id="pvNote"></p>
+    </div>
+
     <div style="margin-top:16px">
-      <label>Attachments &mdash; the PowerPoint, the zip, anything else on the same line</label>
+      <label>Files and links &mdash; add as many as you like, named however you like</label>
       <div class="files" id="files"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
         <button class="ghost" type="button" id="addFile">Add a link by hand</button>
@@ -115,12 +133,12 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
         </label>
         <input id="upl" type="file" multiple style="display:none">
       </div>
-      <p class="hint">Uploads go to your Supabase storage and get a public link. A label of PPT, ZIP or PDF keeps the line short.</p>
+      <p class="hint">Press <b>Add a link by hand</b> or <b>Upload a file</b> again for each extra one &mdash; there is no limit. Uploads go to your Supabase storage and get a public link. Short labels read best: PPT, ZIP, PDF, Slides.</p>
     </div>
 
     <div style="display:flex;gap:9px;margin-top:18px">
-      <button id="save">Save</button>
-      <button class="ghost" id="cancel">Cancel</button>
+      <button id="save">Save and publish</button>
+      <button class="ghost" id="cancel">Discard changes</button>
       <span style="flex:1 1 auto"></span>
       <button class="danger" id="del" style="display:none">Delete this link</button>
     </div>
@@ -151,7 +169,7 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
     // The library is served from a CDN; without it nothing here can work, and
     // a thrown error would leave a blank page with no explanation.
     document.getElementById("gateMsg").innerHTML =
-      '<div class="msg bad">Could not load the database library. Check the connection and reload.</div>';
+      '<div class="msg bad">Could not reach the database. Check your connection and reload the page \u2014 nothing on the live site has changed.</div>';
     return;
   }
   var db = window.supabase.createClient(URL_, KEY);
@@ -189,8 +207,9 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
     d.innerHTML = '<input class="lbl" placeholder="PPT" value="' + esc(label || "") + '">' +
                   '<input placeholder="https://..." value="' + esc(url || "") + '">' +
                   '<button class="ghost" type="button">Remove</button>';
-    d.querySelector("button").onclick = function () { d.remove(); };
+    d.querySelector("button").onclick = function () { d.remove(); drawPreview(); };
     $("files").appendChild(d);
+    drawPreview();
     return d;
   }
   function readFiles() {
@@ -230,6 +249,59 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
     });
   };
 
+  /* ---- live preview --------------------------------------------------- */
+  (function injectRowStyles() {
+    if (!window.AAS_ROW_CSS) return;
+    var st = document.createElement("style");
+    st.textContent = ".pv .holder{display:block}" + window.AAS_ROW_CSS;
+    document.head.appendChild(st);
+  })();
+
+  function pvGlyph(name) {
+    var G = window.AAS_GLYPHS || {};
+    var body = G[name] || G.dot || "";
+    return '<svg class="g" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+      'stroke-linejoin="round">' + body + "</g></svg>";
+  }
+  var COLOUR = { linkedin:"gold", programs:"navy", apps:"teal", youtube:"green", clients:"blue" };
+
+  function drawPreview() {
+    var holder = $("pvHolder");
+    if (!holder) return;
+    var url = $("f-url").value.trim();
+    var out = url.indexOf("http") === 0;
+    var name = $("f-name").value.trim() || "Your name goes here";
+    var files = readFiles();
+    var head = '<a class="n" href="#" onclick="return false">' + esc(name) +
+               (out ? '<span class="x">&#8599;</span>' : "") + "</a>" +
+               ($("f-tag").value.trim() ? '<span class="t">' + esc($("f-tag").value.trim()) + "</span>" : "") +
+               ($("f-date").value.trim() ? '<span class="w">' + esc($("f-date").value.trim()) + "</span>" : "");
+    var chips = files.map(function (f) {
+      return '<a class="f" href="#" onclick="return false">' + esc(f.label) + "</a>";
+    }).join("");
+    var descr = $("f-descr").value.trim();
+    holder.className = "holder c-" + (COLOUR[$("f-group").value] || "navy");
+    holder.innerHTML = '<div class="list" style="grid-template-columns:1fr">' +
+      '<div class="row"><div class="r1">' + pvGlyph($("f-icon").value) + head + "</div>" +
+      (descr ? '<div class="r2">' + esc(descr) + "</div>" : "") +
+      (chips ? '<div class="r3">' + chips + "</div>" : "") + "</div></div>";
+
+    var notes = [];
+    if (!url) notes.push("No main link yet, so the row will not be clickable.");
+    else notes.push("Clicking anywhere on the row goes to the main link; each file below it keeps its own.");
+    if ($("f-hidden").value === "true") notes.push("Hidden: saved, but kept off the page until you switch it back.");
+    if (!files.length) notes.push("Add as many files and links as you like \u2014 name each one whatever you want.");
+    $("pvNote").textContent = notes.join(" ");
+  }
+
+  ["f-group","f-name","f-icon","f-url","f-descr","f-tag","f-date","f-hidden"].forEach(function (id) {
+    $(id).addEventListener("input", drawPreview);
+    $(id).addEventListener("change", drawPreview);
+  });
+  $("files").addEventListener("input", drawPreview);
+  $("files").addEventListener("click", function () { setTimeout(drawPreview, 0); });
+
   /* ---- the form ------------------------------------------------------ */
   function openForm(r) {
     editing = r || null;
@@ -247,6 +319,7 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
     ((r && r.extras) || []).forEach(function (x) { fileRow(x.label, x.url); });
     $("del").style.display = r ? "inline-block" : "none";
     $("form").style.display = "block";
+    drawPreview();
     $("f-name").focus();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -270,7 +343,7 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
     q.then(function (res) {
       $("save").disabled = false;
       if (res.error) { say("msg", "Could not save: " + res.error.message, "bad"); return; }
-      closeForm(); say("msg", "Saved. The front page shows it now.", "ok"); load();
+      closeForm(); say("msg", "Published. It is on the front page now \u2014 open it in a new tab to see it.", "ok"); load();
     });
   };
 
