@@ -19,6 +19,7 @@ a scroll.
 
 import argparse
 import html
+import datetime
 import json
 import re
 import subprocess
@@ -96,6 +97,62 @@ def glyph(name: str) -> str:
             'stroke-linejoin="round">%s</g></svg>' % body)
 
 
+DASHES = re.compile(r"\s*(?:--|[-\u2010-\u2015]|\bto\b)\s*", re.I)
+
+
+def one_date(text: str, year: str = "") -> str:
+    """One written date to a sortable key: "22 Dec 2026", or "Dec 2026".
+
+    `year` supplies a missing year, so the end of "22 Dec - 3 Jan 2027" knows
+    which year it is in. A month with no day is read as its first, which only
+    matters against another date in the same month; the Order field settles
+    those.
+    """
+    t = (text or "").strip()
+    if not t:
+        return ""
+    if year and not re.search(r"\d{4}", t):
+        t = "%s %s" % (t, year)
+    for fmt in ("%d %b %Y", "%d %B %Y", "%b %Y", "%B %Y", "%Y"):
+        try:
+            return datetime.datetime.strptime(t, fmt).strftime("%Y%m%d")
+        except ValueError:
+            continue
+    return ""
+
+
+def date_key(text: str) -> str:
+    """A sortable key from a date written for a reader.
+
+    A range sorts on where it ends, so work spanning Sep to Dec 2026 ranks as
+    Dec 2026 rather than as Sep. Anything unparseable returns "" and sorts
+    after the dated entries rather than being guessed at.
+    """
+    t = (text or "").strip()
+    if not t:
+        return ""
+    parts = [p for p in DASHES.split(t) if p.strip()]
+    if len(parts) >= 2:
+        years = re.findall(r"\d{4}", parts[-1]) or re.findall(r"\d{4}", parts[0])
+        end = one_date(parts[-1], years[-1] if years else "")
+        if end:
+            return end
+    return one_date(t)
+
+
+def entry_date(e: dict) -> str:
+    """The date shown for an entry: the given one, or git's for a repo page."""
+    return e.get("date") or (last_touched(e["path"]) if e.get("path") else "")
+
+
+def in_order(entries: list) -> list:
+    """Newest first; undated entries after them, in the order they are listed."""
+    decorated = [(date_key(entry_date(e)), i, e) for i, e in enumerate(entries)]
+    dated = sorted((d for d in decorated if d[0]), key=lambda d: (d[0], -d[1]), reverse=True)
+    undated = sorted((d for d in decorated if not d[0]), key=lambda d: d[1])
+    return [e for _, _, e in dated] + [e for _, _, e in undated]
+
+
 def entry_html(e: dict) -> str:
     """Three lines: name and date, then the description, then the files.
 
@@ -130,7 +187,7 @@ def build(data: dict) -> str:
     seen = {}
     blocks = []
     for g in data["groups"]:
-        entries = g["entries"]
+        entries = in_order(g["entries"])
         if not entries:
             continue
         for e in entries:
@@ -319,6 +376,56 @@ a.n:hover{color:currentColor; text-decoration:underline; text-underline-offset:2
       '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
       'stroke-linejoin="round">' + body + "</g></svg>";
   }
+  var MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6,
+                 jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+
+  function oneDate(text, year) {
+    var t = String(text == null ? "" : text).trim();
+    if (!t) return "";
+    if (year && !/\\d{4}/.test(t)) t = t + " " + year;
+    // "22 Dec 2026", "Dec 2026" or "2026". A month with no day reads as its
+    // first, a year with no month as its January.
+    var m = /^(?:(\\d{1,2})\\s+)?([A-Za-z]{3,})\\s+(\\d{4})$/.exec(t);
+    if (m) {
+      var mo = MONTHS[m[2].slice(0, 3).toLowerCase()];
+      if (!mo) return "";
+      return m[3] + ("0" + mo).slice(-2) + ("0" + (m[1] || 1)).slice(-2);
+    }
+    return /^\\d{4}$/.test(t) ? t + "0101" : "";
+  }
+
+  function dateKey(text) {
+    var t = String(text == null ? "" : text).trim();
+    if (!t) return "";
+    // A range sorts on where it ends: Sep to Dec 2026 ranks as Dec 2026.
+    var parts = t.split(/\\s*(?:--|[-\\u2010-\\u2015]|\\bto\\b)\\s*/i)
+                 .filter(function (p) { return p.trim(); });
+    if (parts.length >= 2) {
+      var ys = parts[parts.length - 1].match(/\\d{4}/) || parts[0].match(/\\d{4}/);
+      var end = oneDate(parts[parts.length - 1], ys ? ys[0] : "");
+      if (end) return end;
+    }
+    return oneDate(t, "");
+  }
+
+  function inOrder(rows) {
+    function tie(a, b) {
+      var sa = Number(a.sort) || 0, sb = Number(b.sort) || 0;
+      if (sa !== sb) return sa - sb;
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    }
+    var dated = [], undated = [];
+    rows.forEach(function (r) { (dateKey(r.shown_date) ? dated : undated).push(r); });
+    // Newest first. A shared date, or no date, falls back to the Order field,
+    // so the result does not depend on the order the rows arrived in.
+    dated.sort(function (a, b) {
+      var ka = dateKey(a.shown_date), kb = dateKey(b.shown_date);
+      return ka === kb ? tie(a, b) : (ka < kb ? 1 : -1);
+    });
+    undated.sort(tie);
+    return dated.concat(undated);
+  }
+
   function rowHtml(r) {
     var url = r.url || "";
     var away = url.indexOf("http") === 0;
@@ -352,7 +459,7 @@ a.n:hover{color:currentColor; text-decoration:underline; text-underline-offset:2
         if (!rows || !rows.length) return;
         html += '<section class="grp c-' + g.colour + '">' +
                 "<h2>" + esc(g.name) + (g.note ? '<span class="note">' + g.note + "</span>" : "") +
-                '</h2><div class="list">' + rows.map(rowHtml).join("") + "</div></section>";
+                '</h2><div class="list">' + inOrder(rows).map(rowHtml).join("") + "</div></section>";
       });
       board.innerHTML = html;
     })

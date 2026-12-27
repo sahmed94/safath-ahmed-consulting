@@ -98,7 +98,9 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
   <div class="card" id="form" style="display:none">
     <h2 id="formTitle">Add a link</h2>
     <p class="hint" style="margin:-8px 0 14px">Only the <b>name</b> is required. Everything else is optional
-    and can be added later.</p>
+    and can be added later. Each section puts the <b>newest date first</b>, and a range
+    counts as the date it ends &mdash; &ldquo;Sep 2026 &ndash; Mar 2027&rdquo; sorts as Mar 2027.
+    Entries with no date come after the dated ones, in <b>Order</b> number.</p>
     <div class="grid g3">
       <div><label for="f-group">Section &mdash; which block it joins</label><select id="f-group"></select></div>
       <div><label for="f-name">Name <span style="text-transform:none;letter-spacing:0">&mdash; the words people click</span></label><input id="f-name" placeholder="Free custom app: shift planner"></div>
@@ -110,8 +112,8 @@ td.sm{font-family:var(--mono);font-size:10.5px;color:var(--faint);}
     </div>
     <div class="grid g4" style="margin-top:12px">
       <div><label for="f-tag">Marker &mdash; optional</label><input id="f-tag" placeholder="Kit, Login, Free"></div>
-      <div><label for="f-date">Date shown &mdash; blank is fine</label><input id="f-date" placeholder="22 Dec 2026"></div>
-      <div><label for="f-sort">Order &mdash; low numbers first</label><input id="f-sort" type="number" value="0"></div>
+      <div><label for="f-date">Date shown &mdash; a range is fine</label><input id="f-date" placeholder="22 Dec 2026"></div>
+      <div><label for="f-sort">Order &mdash; only breaks ties</label><input id="f-sort" type="number" value="0"></div>
       <div><label for="f-hidden">Visible?</label>
         <select id="f-hidden"><option value="false">Shown on the page</option><option value="true">Hidden for now</option></select></div>
     </div>
